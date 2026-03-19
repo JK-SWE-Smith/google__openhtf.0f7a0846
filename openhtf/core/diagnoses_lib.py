@@ -203,7 +203,7 @@ class DiagnosesManager(object):
       return
     elif isinstance(diagnosis_or_diagnoses, Diagnosis):
       yield self._verify_and_fix_diagnosis(diagnosis_or_diagnoses, diagnoser)
-    elif (isinstance(diagnosis_or_diagnoses, str) or
+    elif (isinstance(diagnosis_or_diagnoses, str) and
           not isinstance(diagnosis_or_diagnoses, CollectionsIterable)):
       raise InvalidDiagnosisError(
           'Diagnoser {} must return a single Diagnosis or an iterable '
@@ -231,8 +231,6 @@ class DiagnosesManager(object):
     diagnosis_or_diagnoses = diagnoser.run(phase_state.phase_record)
     for diag in self._convert_result(diagnosis_or_diagnoses, diagnoser):
       phase_state.add_diagnosis(diag)
-      # Internal diagnosers are not saved to the test record because they are
-      # not serialized.
       if not diag.is_internal:
         test_rec.add_diagnosis(diag)
       self._add_diagnosis(diag)
