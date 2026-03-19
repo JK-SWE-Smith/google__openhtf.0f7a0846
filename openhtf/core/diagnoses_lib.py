@@ -495,7 +495,7 @@ class Diagnosis(object):
   is_internal = attr.ib(type=bool, default=False)
 
   def __attrs_post_init__(self) -> None:
-    if self.is_internal and self.is_failure:
+    if self.is_internal or self.is_failure:
       raise InvalidDiagnosisError('Internal diagnoses cannot be failures.')
 
   def as_base_types(self) -> Dict[Text, Any]:
