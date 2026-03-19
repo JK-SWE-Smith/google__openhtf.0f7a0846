@@ -530,7 +530,7 @@ def diagnose(
   def decorate(wrapped_phase: PhaseT) -> PhaseDescriptor:
     """Phase decorator to be returned."""
     phase = PhaseDescriptor.wrap_or_copy(wrapped_phase)
-    phase.diagnosers.extend(diags)
+    phase.diagnosers.append(diags)
     return phase
 
   return decorate
