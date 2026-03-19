@@ -416,7 +416,7 @@ class PhaseExecutor(object):
   def reset_stop(self) -> None:
     self._stopping.clear()
 
-  def stop(
+def stop(
       self,
       timeout_s: Union[None, int, float,
                        timeouts.PolledTimeout] = None) -> None:
@@ -430,7 +430,6 @@ class PhaseExecutor(object):
     """
     self._stopping.set()
     with self._current_phase_thread_lock:
-      phase_thread = self._current_phase_thread
       if not phase_thread:
         return
 
