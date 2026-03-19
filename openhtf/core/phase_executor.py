@@ -416,10 +416,8 @@ class PhaseExecutor(object):
   def reset_stop(self) -> None:
     self._stopping.clear()
 
-  def stop(
-      self,
-      timeout_s: Union[None, int, float,
-                       timeouts.PolledTimeout] = None) -> None:
+def stop(self, timeout_s: Union[None, int, float, timeouts.PolledTimeout]=None
+    ) ->None:
     """Stops execution of the current phase, if any.
 
     It will raise a ThreadTerminationError, which will cause the test to stop
@@ -429,19 +427,18 @@ class PhaseExecutor(object):
       timeout_s: int or None, timeout in seconds to wait for the phase to stop.
     """
     self._stopping.set()
+    
     with self._current_phase_thread_lock:
-      phase_thread = self._current_phase_thread
-      if not phase_thread:
-        return
-
-    if phase_thread.is_alive():
-      phase_thread.kill()
-
-      self.logger.debug('Waiting for cancelled phase to exit: %s', phase_thread)
-      timeout = timeouts.PolledTimeout.from_seconds(timeout_s)
-      while phase_thread.is_alive() and not timeout.has_expired():
-        time.sleep(0.1)
-      self.logger.debug('Cancelled phase %s exit',
-                        "didn't" if phase_thread.is_alive() else 'did')
-    # Clear the currently running phase, whether it finished or timed out.
-    self.test_state.stop_running_phase()
+        phase_thread = self._current_phase_thread
+    
+    if phase_thread is not None and phase_thread.is_alive():
+        phase_thread.kill()
+        # Determine timeout value
+        if timeout_s is None:
+            timeout_s = DEFAULT_PHASE_TIMEOUT_S
+        
+        # Handle PolledTimeout if needed
+        if isinstance(timeout_s, timeouts.PolledTimeout):
+            timeout_s = timeout_s.timeout_s
+        
+        phase_thread.join(timeout_s)
