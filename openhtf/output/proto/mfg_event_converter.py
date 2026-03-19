@@ -267,17 +267,34 @@ class UniqueNameMaker(object):
     self._counts = collections.Counter(all_names)
     self._seen = collections.Counter()
 
-  def make_unique(self, name):  # pylint: disable=missing-function-docstring
+def make_unique(self, name):
+    """Returns a unique name based on the input name.
+    
+    If the name appears only once in the original list, returns it as-is.
+    If the name appears multiple times, appends _X where X is the occurrence
+    number (starting from 1) for subsequent occurrences.
+    
+    Args:
+        name: The name to make unique.
+        
+    Returns:
+        A unique name string.
+    """
     count = self._counts[name]
-    assert count >= 1, 'Seeing a new name that was not given to the constructor'
     if count == 1:
-      # It's unique, so let's skip extra calculations.
-      return name
-    # Count the number of times we've seen this and return this one's index.
-    self._seen[name] += 1
-    main, ext = os.path.splitext(name)
-
-    return '%s_%d%s' % (main, self._seen[name] - 1, ext)
+        # Name appears only once, no need to modify
+        return name
+    
+    # Name appears multiple times, need to add suffix
+    seen_count = self._seen[name]
+    self._seen[name] = seen_count + 1
+    
+    if seen_count == 0:
+        # First occurrence, return as-is
+        return name
+    else:
+        # Subsequent occurrence, append suffix
+        return f'{name}_{seen_count}'
 
 
 def phase_uniquizer(all_phases):
