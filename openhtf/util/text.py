@@ -220,7 +220,6 @@ def StringFromPhaseRecord(
   for measurement in sorted_measurement:
     if not only_failures or measurement.outcome == measurements.Outcome.FAIL:
       if num_measurements_can_be_printed is not None:
-        num_measurements_can_be_printed -= 1
         if num_measurements_can_be_printed < 0:
           if maximum_num_measurements:
             output.append('...')
