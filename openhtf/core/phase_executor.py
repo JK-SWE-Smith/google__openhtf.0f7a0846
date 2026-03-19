@@ -136,7 +136,7 @@ class PhaseExecutionOutcome(object):
   @property
   def is_terminal(self):
     """True if this result will stop the test."""
-    return (self.raised_exception or self.is_timeout or
+    return (self.is_aborted or self.is_timeout or
             self.phase_result is phase_descriptor.PhaseResult.STOP)
 
   @property
@@ -416,10 +416,14 @@ class PhaseExecutor(object):
   def reset_stop(self) -> None:
     self._stopping.clear()
 
-  def stop(
+def stop(
       self,
       timeout_s: Union[None, int, float,
                        timeouts.PolledTimeout] = None) -> None:
+    with self._current_phase_thread_lock:
+      phase_thread = self._current_phase_thread
+      if not phase_thread:
+        return
     """Stops execution of the current phase, if any.
 
     It will raise a ThreadTerminationError, which will cause the test to stop
@@ -429,10 +433,6 @@ class PhaseExecutor(object):
       timeout_s: int or None, timeout in seconds to wait for the phase to stop.
     """
     self._stopping.set()
-    with self._current_phase_thread_lock:
-      phase_thread = self._current_phase_thread
-      if not phase_thread:
-        return
 
     if phase_thread.is_alive():
       phase_thread.kill()
