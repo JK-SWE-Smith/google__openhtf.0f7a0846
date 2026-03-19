@@ -578,26 +578,22 @@ class MeasuredValue(object):
   def basetype_value(self) -> Any:
     return self._cached_value
 
-  def set(self, value: Any) -> None:
+def set(self, value: Any) -> None:
     """Set the value for this measurement, with some sanity checks."""
 
-    # Apply transform function if it is set.
     if self.transform_fn:
       value = self.transform_fn(value)
 
-    if self.is_value_set:
-      # While we want to *allow* re-setting previously set measurements, we'd
-      # rather promote the use of multidimensional measurements instead of
-      # discarding data, so we make this somewhat chatty.
-      _LOG.warning(
-          'Overriding previous measurement %s value of %s with %s, the old '
-          'value will be lost.  Use a dimensioned measurement if you need to '
-          'save multiple values.', self.name, self.stored_value, value)
     if value is None:
       _LOG.warning('Measurement %s is set to None', self.name)
     self.stored_value = value
     self._cached_value = data.convert_to_base_types(value)
     self.is_value_set = True
+    if self.is_value_set:
+      _LOG.warning(
+          'Overriding previous measurement %s value of %s with %s, the old '
+          'value will be lost.  Use a dimensioned measurement if you need to '
+          'save multiple values.', self.name, self.stored_value, value)
 
 
 @attr.s(slots=True)
