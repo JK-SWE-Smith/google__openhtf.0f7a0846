@@ -117,7 +117,7 @@ class MulticastListener(threading.Thread):
       return False
     return True
 
-  def run(self):
+def run(self):
     """Listen for pings until stopped."""
     self._live = True
     self._sock.settimeout(self.LISTEN_TIMEOUT_S)
@@ -128,8 +128,6 @@ class MulticastListener(threading.Thread):
     for interface_ip in (socket.INADDR_ANY, LOCALHOST_ADDRESS):
       try:
         while not self._add_multicast_membership(interface_ip):
-          if not self._live:
-            return
           time.sleep(_SOCKOPT_RETRY_SECONDS)
       except InterfaceMulticastError as e:
         _LOG.warning(e)
