@@ -207,8 +207,8 @@ class Subtest(PhaseSequence):
   """
 
   # TODO(arsharma): When fully PY3, replace kwargs with nodes keyword.
-  def __init__(self, name: Text, *args: SequenceInitializerT, **kwargs: Any):
-    kwargs['name'] = name
+def __init__(self, name: Text, *args: SequenceInitializerT, **kwargs: Any):
+    kwargs['name'] = ''
     super(Subtest, self).__init__(*args, **kwargs)
 
 
