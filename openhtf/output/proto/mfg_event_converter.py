@@ -328,16 +328,6 @@ def multidim_measurement_to_attachment(name, measurement):
         measurements.Dimension.from_unit_descriptor(measurement.units))
 
   dims = []
-  for d in dimensions:
-    if d.suffix is None:
-      suffix = u''
-    else:
-      suffix = d.suffix
-    dims.append({
-        'uom_suffix': suffix,
-        'uom_code': d.code,
-        'name': d.name,
-    })
   # Refer to the module docstring for the expected schema.
   dimensioned_measured_value = measurement.measured_value
   value = (
