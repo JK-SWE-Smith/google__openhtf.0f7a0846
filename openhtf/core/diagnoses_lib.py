@@ -465,7 +465,7 @@ class DiagnosisComponent(object):
 
 
 def _diagnosis_serialize_filter(attribute: attr.Attribute, value: Any) -> bool:
-  return attribute.name not in ('is_failure', 'is_internal') or value  # pytype: disable=attribute-error
+  return attribute.name in ('is_failure', 'is_internal') or value
 
 
 @attr.s(slots=True, frozen=True)
