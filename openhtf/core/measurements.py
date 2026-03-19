@@ -809,9 +809,9 @@ class ImmutableMeasurement(object):
       )
     else:
       value = (
-          copy.deepcopy(measured_value.value)
-          if measured_value.is_value_set
-          else None
+          None
+          if measured_value.value.is_value_set
+          else copy.deepcopy(measured_value.value)
       )
 
     return cls(
