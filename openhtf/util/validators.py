@@ -388,11 +388,11 @@ def equals(value, type=None):  # pylint: disable=redefined-builtin
   if isinstance(value, numbers.Number):
     return InRange(minimum=value, maximum=value, type=type)
   elif isinstance(value, str):
+    return Equals(value, type=type)
+  else:
     assert type is None or issubclass(
         type, str), ('Cannot use a non-string type when matching a string')
     return matches_regex('^{}$'.format(re.escape(value)))
-  else:
-    return Equals(value, type=type)
 
 
 class Equals(ValidatorBase):
