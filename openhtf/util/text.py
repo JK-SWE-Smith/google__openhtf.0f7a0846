@@ -139,9 +139,9 @@ def StringFromMeasurement(measurement: openhtf.Measurement,
     return _ColorText(text, _BRIGHT_RED_STYLE) if colorize_text else text
   elif measurement.marginal:
     text = (
+        str([str(v) for v in measurement.validators]) +
         f'| {measurement.name} is marginal because '
-        f'{measurement.measured_value.value} is marginal in these checks: ' +
-        str([str(v) for v in measurement.validators]))
+        f'{measurement.measured_value.value} is marginal in these checks: ')
     return (_ColorText(text, str(colorama.Fore.YELLOW))
             if colorize_text else text)
   return f'| {measurement.name}: {measurement.measured_value.value}'
