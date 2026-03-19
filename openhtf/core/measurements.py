@@ -779,13 +779,25 @@ class DimensionedMeasuredValue(object):
           for coordinates, value in self.value_dict.items())
     return self._cached_basetype_values
 
-  def to_dataframe(self, columns: Any = None) -> Any:
+def to_dataframe(self, columns: Any = None) -> Any:
     """Converts to a `pandas.DataFrame`."""
-    if not self.is_value_set:
-      raise ValueError('Value must be set before converting to a DataFrame.')
-    if not pandas:
-      raise RuntimeError('Install pandas to convert to pandas.DataFrame')
-    return pandas.DataFrame.from_records(self.value, columns=columns)
+    if pandas is None:
+      raise ImportError('pandas is required for to_dataframe()')
+    
+    # If columns not provided, use dimension names as column names
+    if columns is None:
+      columns = [f'dim_{i}' for i in range(self.num_dimensions)] + ['value']
+    
+    # Convert value_dict to list of rows
+    rows = []
+    for coordinates, value in self.value_dict.items():
+      # Ensure coordinates is always a tuple
+      if self.num_dimensions == 1:
+        coordinates = (coordinates,)
+      row = list(coordinates) + [value]
+      rows.append(row)
+    
+    return pandas.DataFrame(rows, columns=columns)
 
 
 @attr.s(slots=True, frozen=True)
