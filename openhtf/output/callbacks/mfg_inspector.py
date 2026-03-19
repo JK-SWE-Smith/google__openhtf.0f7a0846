@@ -281,22 +281,6 @@ class MfgInspector(object):
 
     return upload_callback
 
-  def set_converter(self, converter):
-    """Set converter callable to convert a OpenHTF tester_record to a proto.
-
-    Args:
-      converter: a callable that accepts an OpenHTF TestRecord and returns a
-        manufacturing-inspector compatible protobuf.
-
-    Returns:
-      self to make this call chainable.
-    """
-    assert callable(converter), 'Converter must be callable.'
-
-    self._converter = converter
-
-    return self
-
 
 # LEGACY / DEPRECATED
 class UploadToMfgInspector(MfgInspector):
