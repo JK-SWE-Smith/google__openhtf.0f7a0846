@@ -256,7 +256,7 @@ def all_equals(value, type=None):  # pylint: disable=redefined-builtin
     return AllEqualsValidator(value)
 
 
-class InRange(RangeValidatorBase):
+class InRange():
   """Validator to verify a numeric value is within a range."""
 
   def __init__(self,
