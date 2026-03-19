@@ -25,12 +25,17 @@ from openhtf.util import data
 
 class TestRecordEncoder(json.JSONEncoder):
 
-  def default(self, obj: Any) -> Any:
-    if isinstance(obj, test_record.Attachment):
-      dct = obj._asdict()
-      dct['data'] = base64.standard_b64encode(obj.data).decode('utf-8')
-      return dct
-    return super(TestRecordEncoder, self).default(obj)
+    def default(self, obj: Any) -> Any:
+        """TODO: Implement this function"""
+        # Try to convert the object to a base type using a conversion method if available
+        if hasattr(obj, 'as_dict'):
+            return obj.as_dict()
+        elif hasattr(obj, 'to_dict'):
+            return obj.to_dict()
+        elif hasattr(obj, '__dict__'):
+            return obj.__dict__
+        # If we can't serialize it, raise TypeError
+        raise TypeError(f'Object of type {type(obj)} is not JSON serializable')
 
 
 def convert_test_record_to_json(
