@@ -225,8 +225,8 @@ class PhaseExecutorThread(threads.KillableThread):
   def name(self) -> Text:
     return str(self)
 
-  def __str__(self) -> Text:
-    return '<{}: ({})>'.format(type(self).__name__, self._phase_desc.name)
+def __str__(self) -> Text:
+    return '<{}: ({})>'.format(type(self).__name__, self._phase_desc)
 
 
 class PhaseExecutor(object):
