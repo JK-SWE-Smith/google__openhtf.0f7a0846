@@ -364,7 +364,7 @@ class PhaseDescriptor(phase_nodes.PhaseNode):
                            'PhaseDescriptor']) -> 'PhaseDescriptor':
     return func(self)
 
-  def __call__(self,
+def __call__(self,
                running_test_state: 'test_state.TestState') -> PhaseReturnT:
     """Invoke this Phase, passing in the appropriate args.
 
@@ -383,10 +383,6 @@ class PhaseDescriptor(phase_nodes.PhaseNode):
     kwargs = {}
     arg_info = inspect.getfullargspec(self.func)
     keywords = arg_info.varkw
-    if arg_info.defaults is not None:
-      for arg_name, arg_value in zip(arg_info.args[-len(arg_info.defaults):],
-                                     arg_info.defaults):
-        kwargs[arg_name] = arg_value
     kwargs.update(self.extra_kwargs)
     kwargs.update(
         running_test_state.plug_manager.provide_plugs(
@@ -397,10 +393,6 @@ class PhaseDescriptor(phase_nodes.PhaseNode):
     if arg_info.varargs or (keywords and len(arg_info.args) >= 1) or (len(
         arg_info.args) > len(kwargs)):
       args = []
-      if self.options.requires_state:
-        args.append(running_test_state)
-      else:
-        args.append(running_test_state.test_api)
 
       if self.options.run_under_pdb:
         phase_result = pdb.runcall(self.func, *args, **kwargs)
