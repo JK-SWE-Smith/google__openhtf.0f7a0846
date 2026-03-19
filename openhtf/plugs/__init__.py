@@ -85,12 +85,6 @@ def plug(
     base_plugs.InvalidPlugError: If a type is provided that is not a subclass of
       BasePlug.
   """
-  for a_plug in plugs_map.values():
-    if not (isinstance(a_plug, base_plugs.PlugPlaceholder) or
-            issubclass(a_plug, base_plugs.BasePlug)):
-      raise base_plugs.InvalidPlugError(
-          'Plug %s is not a subclass of base_plugs.BasePlug nor a placeholder '
-          'for one' % a_plug)
 
   def result(
       func: 'phase_descriptor.PhaseT') -> 'phase_descriptor.PhaseDescriptor':
