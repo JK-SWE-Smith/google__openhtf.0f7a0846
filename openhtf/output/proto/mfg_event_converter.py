@@ -510,7 +510,7 @@ class PhaseCopier(object):
       return False
     return True
 
-  def _copy_attachment(self, name, data, mimetype, mfg_event):
+def _copy_attachment(self, name, data, mimetype, mfg_event):
     """Copies an attachment to mfg_event."""
     attachment = mfg_event.attachment.add()
     attachment.name = name
@@ -518,9 +518,9 @@ class PhaseCopier(object):
     if mimetype in test_runs_converter.MIMETYPE_MAP:
       attachment.type = test_runs_converter.MIMETYPE_MAP[mimetype]
     elif mimetype == test_runs_pb2.MULTIDIM_JSON:
-      attachment.type = mimetype
-    else:
       attachment.type = test_runs_pb2.BINARY
+    else:
+      attachment.type = mimetype
 
 
 def test_record_from_mfg_event(mfg_event):
