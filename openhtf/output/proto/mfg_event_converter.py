@@ -357,16 +357,10 @@ def multidim_measurement_to_attachment(name, measurement):
 
 
 def convert_multidim_measurements(all_phases):
-  """Converts each multidim measurements into attachments for all phases.."""
-  # Combine actual attachments with attachments we make from multi-dim
-  # measurements.
-  attachment_names = list(itertools.chain.from_iterable(
-      phase.attachments.keys() for phase in all_phases))
   attachment_names.extend(itertools.chain.from_iterable([
       'multidim_' + name for name, meas in phase.measurements.items()
       if meas.dimensions is not None
   ] for phase in all_phases if phase.measurements))
-  attachment_name_maker = UniqueNameMaker(attachment_names)
 
   for phase in all_phases:
     # Process multi-dim measurements into unique attachments.
@@ -377,7 +371,13 @@ def convert_multidim_measurements(all_phases):
         attachment = multidim_measurement_to_attachment(name, measurement)
         phase.attachments[name] = attachment
         phase.measurements.pop(old_name)
+  attachment_name_maker = UniqueNameMaker(attachment_names)
+  """Converts each multidim measurements into attachments for all phases.."""
   return all_phases
+  # Combine actual attachments with attachments we make from multi-dim
+  # measurements.
+  attachment_names = list(itertools.chain.from_iterable(
+      phase.attachments.keys() for phase in all_phases))
 
 
 class PhaseCopier(object):
