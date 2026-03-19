@@ -551,8 +551,6 @@ def attachment_to_multidim_measurement(attachment, name=None):
   name = name or data.get('name')
   # attachment_dimn are a list of dicts with keys 'uom_suffix' and 'uom_code'
   attachment_dims = data.get('dimensions', [])
-  # attachment_value is a list of lists [[t1, x1, y1, f1], [t2, x2, y2, f2]]
-  attachment_values = data.get('value')
 
   attachment_outcome_str = data.get('outcome')
   if attachment_outcome_str not in TEST_RUN_STATUS_NAME_TO_MEASUREMENT_OUTCOME:
@@ -565,11 +563,8 @@ def attachment_to_multidim_measurement(attachment, name=None):
 
   # Convert test status outcome str to measurement outcome
   if attachment_outcome_str:
-    outcome, marginal = (
-        _test_run_status_name_to_measurement_outcome_and_marginal(
-            attachment_outcome_str))
+    pass
   else:
-    outcome = None
     marginal = False
 
   # convert dimensions into htf.Dimensions
@@ -578,14 +573,12 @@ def attachment_to_multidim_measurement(attachment, name=None):
   for d in attachment_dims:
     # Try to convert into htf.Dimension including backwards compatibility.
     unit = UNITS_BY_CODE.get(d.get('uom_code'), units.NONE)
-    description = d.get('name', '')
     dims.append(measurements.Dimension(description=description, unit=unit))
 
   # Attempt to determine if units are included.
   if attachment_values and len(dims) == len(attachment_values[0]):
     # units provided
     units_ = dims[-1].unit
-    dimensions = dims[:-1]
   else:
     units_ = None
     dimensions = dims
@@ -594,7 +587,6 @@ def attachment_to_multidim_measurement(attachment, name=None):
   measured_value = measurements.DimensionedMeasuredValue(
       name=name, num_dimensions=len(dimensions))
   for row in attachment_values:
-    coordinates = tuple(row[:-1])
     val = row[-1]
     measured_value[coordinates] = val
 
