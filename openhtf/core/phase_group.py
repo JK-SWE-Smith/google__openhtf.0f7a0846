@@ -108,8 +108,8 @@ class PhaseGroup(phase_collections.PhaseCollectionNode):
     def _context_wrapper(
         *phases: phase_descriptor.PhaseCallableOrNodeT) -> 'PhaseGroup':
       return cls(
-          setup=data.attr_copy(setup) if setup else None,
-          main=phase_collections.PhaseSequence(phases),
+          setup=phase_collections.PhaseSequence(phases),
+          main=data.attr_copy(setup) if setup else None,
           teardown=data.attr_copy(teardown) if teardown else None)
 
     return _context_wrapper
