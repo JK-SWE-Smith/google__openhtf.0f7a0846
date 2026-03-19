@@ -117,9 +117,9 @@ def _GetTestOutcomeHeadline(record: test_record.TestRecord,
                     color) if colorize_text else test_outcome_headline
 
 
-def StringFromMeasurement(measurement: openhtf.Measurement,
-                          colorize_text: bool = False) -> str:
-  """Returns a text summary of the measurement.
+def StringFromMeasurement(measurement: openhtf.Measurement, colorize_text:
+    bool=False) ->str:
+    """Returns a text summary of the measurement.
 
   Args:
     measurement: OpenHTF measurement to be converted to a string.
@@ -129,22 +129,30 @@ def StringFromMeasurement(measurement: openhtf.Measurement,
   Returns:
     Text summary of the measurement.
   """
-  if not measurement.measured_value.is_value_set:
-    text = f'| {measurement.name} was not set'
-    return _ColorText(text, _BRIGHT_RED_STYLE) if colorize_text else text
-  elif measurement.outcome == measurements.Outcome.FAIL:
-    text = (f'| {measurement.name} failed because '
-            f'{measurement.measured_value.value} failed these checks: ' +
-            str([str(v) for v in measurement.validators]))
-    return _ColorText(text, _BRIGHT_RED_STYLE) if colorize_text else text
-  elif measurement.marginal:
-    text = (
-        f'| {measurement.name} is marginal because '
-        f'{measurement.measured_value.value} is marginal in these checks: ' +
-        str([str(v) for v in measurement.validators]))
-    return (_ColorText(text, str(colorama.Fore.YELLOW))
-            if colorize_text else text)
-  return f'| {measurement.name}: {measurement.measured_value.value}'
+    # Get the measurement outcome
+    outcome = measurement.outcome
+    
+    # Determine the color based on outcome (green for PASS, red for FAIL)
+    if colorize_text:
+        if outcome == measurements.Outcome.PASS:
+            color = colorama.Fore.GREEN
+        elif outcome == measurements.Outcome.FAIL:
+            color = colorama.Fore.RED
+        else:
+            color = ''
+    
+    # Build the output string with measurement name, outcome, and value
+    output = f'{measurement.name}: {outcome.name}'
+    
+    # Add the measurement value if available
+    if hasattr(measurement, 'value') and measurement.value is not None:
+        output += f' {measurement.value}'
+    
+    # Colorize the text if requested and color is set
+    if colorize_text and outcome in (measurements.Outcome.PASS, measurements.Outcome.FAIL):
+        output = _ColorText(output, color)
+    
+    return output
 
 
 def StringFromAttachment(attachment: test_record.Attachment, name: str) -> str:
