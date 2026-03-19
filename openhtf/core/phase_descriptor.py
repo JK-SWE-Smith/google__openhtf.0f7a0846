@@ -364,7 +364,7 @@ class PhaseDescriptor(phase_nodes.PhaseNode):
                            'PhaseDescriptor']) -> 'PhaseDescriptor':
     return func(self)
 
-  def __call__(self,
+def __call__(self,
                running_test_state: 'test_state.TestState') -> PhaseReturnT:
     """Invoke this Phase, passing in the appropriate args.
 
@@ -395,7 +395,7 @@ class PhaseDescriptor(phase_nodes.PhaseNode):
     # Pass in test_api if the phase takes *args, or **kwargs with at least 1
     # positional, or more positional args than we have keyword args.
     if arg_info.varargs or (keywords and len(arg_info.args) >= 1) or (len(
-        arg_info.args) > len(kwargs)):
+        arg_info.args) >= len(kwargs)):
       args = []
       if self.options.requires_state:
         args.append(running_test_state)
