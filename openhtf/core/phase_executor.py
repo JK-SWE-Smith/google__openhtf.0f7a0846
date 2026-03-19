@@ -160,18 +160,6 @@ class PhaseExecutorThread(threads.KillableThread):
   """
   daemon = True
 
-  def __init__(self, phase_desc: phase_descriptor.PhaseDescriptor,
-               test_state: 'htf_test_state.TestState', run_with_profiling: bool,
-               subtest_rec: Optional[test_record.SubtestRecord]):
-    super(PhaseExecutorThread, self).__init__(
-        name='<PhaseExecutorThread: (phase_desc.name)>',
-        run_with_profiling=run_with_profiling,
-        logger=test_state.state_logger.getChild('phase_executor_thread'))
-    self._phase_desc = phase_desc
-    self._test_state = test_state
-    self._subtest_rec = subtest_rec
-    self._phase_execution_outcome = None  # type: Optional[PhaseExecutionOutcome]
-
   def _thread_proc(self) -> None:
     """Execute the encompassed phase and save the result."""
     # Call the phase, save the return value, or default it to CONTINUE.
