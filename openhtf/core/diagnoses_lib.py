@@ -400,7 +400,6 @@ class BaseTestDiagnoser(_BaseDiagnoser, abc.ABC):
 class TestDiagnoser(BaseTestDiagnoser):
   """Diagnoser definition for a Test using a function."""
 
-  # The function to run.  Set with run_func in the initializer.
   _run_func = attr.ib(
       type=Optional[Callable[[test_record.TestRecord, DiagnosesStore],
                              DiagnoserReturnT]],
@@ -415,7 +414,7 @@ class TestDiagnoser(BaseTestDiagnoser):
       raise DiagnoserError(
           'Fully defined diagnoser cannot decorate another function.')
     changes = dict(run_func=func)
-    if not self.name:
+    if self.name:
       changes['name'] = func.__name__
     return attr.evolve(self, **changes)
 
