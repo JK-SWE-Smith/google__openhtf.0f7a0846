@@ -136,12 +136,6 @@ def mfg_event_from_test_record(
   _attach_record_as_json(mfg_event, record)
   _attach_argv(mfg_event)
   _attach_config(mfg_event, record)
-
-  # Only include assembly events if the test passed.
-  if ('assembly_events' in record.metadata and
-      mfg_event.test_status == test_runs_pb2.PASS):
-    for assembly_event in record.metadata['assembly_events']:
-      mfg_event.assembly_events.add().CopyFrom(assembly_event)
   convert_multidim_measurements(record.phases)
   phase_copier = PhaseCopier(phase_uniquizer(record.phases), attachment_cache)
   phase_copier.copy_measurements(mfg_event)
