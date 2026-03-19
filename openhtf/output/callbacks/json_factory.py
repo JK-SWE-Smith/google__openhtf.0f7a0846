@@ -50,7 +50,6 @@ def convert_test_record_to_json(
   Returns:
     The test record encoded as JSON objects.
   """
-  as_dict = data.convert_to_base_types(test_rec, json_safe=(not allow_nan))
   if inline_attachments:
     for phase, original_phase in zip(as_dict['phases'], test_rec.phases):
       for name, attachment in original_phase.attachments.items():
