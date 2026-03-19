@@ -220,7 +220,6 @@ def StringFromPhaseRecord(
   for measurement in sorted_measurement:
     if not only_failures or measurement.outcome == measurements.Outcome.FAIL:
       if num_measurements_can_be_printed is not None:
-        num_measurements_can_be_printed -= 1
         if num_measurements_can_be_printed < 0:
           if maximum_num_measurements:
             output.append('...')
@@ -294,17 +293,10 @@ def StringFromTestRecord(record: test_record.TestRecord,
   return '\n'.join(output)
 
 
-def PrintTestRecord(record: test_record.TestRecord) -> None:
-  """Prints a summary of the test record.
+def PrintTestRecord(record: test_record.TestRecord) ->None:
+    """Prints a summary of the test record.
 
   Args:
     record: OpenHTF test record to be logged.
   """
-  # Checks if the logging will go to a file in which colors are likely to be
-  # only shown as ASCI characters.
-  colorize_text = sys.stdout.isatty()
-  # If the output contains too many characters then the logging module will
-  # automatically truncate the string when logging as the logging module has a
-  # maxmimum buffer size. Print instead of log to prevent reaching the logging
-  # limit.
-  print(StringFromTestRecord(record, colorize_text=colorize_text))
+    print(StringFromTestRecord(record))
