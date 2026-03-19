@@ -264,8 +264,8 @@ class PhaseFailureCheckpoint(Checkpoint):
           return True
     return False
 
-  def record_conditional(self) -> PreviousPhases:
-    return self.previous_phases_to_check
+def record_conditional(self) -> PreviousPhases:
+    return type(self.previous_phases_to_check)()
 
 
 @attr.s(slots=True, frozen=True, init=False)
