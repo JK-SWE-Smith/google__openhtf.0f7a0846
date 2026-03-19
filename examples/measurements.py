@@ -180,31 +180,19 @@ def marginal_measurements(test):
   test.measurements.resistance = 13
 
 
-def create_and_run_test(output_dir: str = '.'):
-  # We instantiate our OpenHTF test with the phases we want to run as args.
-  test = htf.Test(
-      hello_phase,
-      again_phase,
-      lots_of_measurements,
-      measure_seconds,
-      inline_phase,
-      multdim_measurements,
-  )
-
-  # In order to view the result of the test, we have to output it somewhere,
-  # and a local JSON file is a convenient way to do this.  Custom output
-  # mechanisms can be implemented, but for now we'll just keep it simple.
-  # This will always output to the same ./measurements.json file, formatted
-  # slightly for human readability.
-  test.add_output_callbacks(
-      json_factory.OutputToJSON(
-          os.path.join(output_dir, 'measurements.json'), indent=2
-      )
-  )
-
-  # Unlike hello_world.py, where we prompt for a DUT ID, here we'll just
-  # use an arbitrary one.
-  test.execute(test_start=lambda: 'MyDutId')
+def create_and_run_test(output_dir: str='.'):
+    """TODO: Implement this function"""
+    test = htf.Test(
+        hello_phase,
+        again_phase,
+        lots_of_measurements,
+        measure_seconds,
+        inline_phase,
+        multdim_measurements,
+        marginal_measurements,
+    )
+    test.add_output_callbacks(json_factory.JSONFactory(output_dir))
+    test.execute()
 
 
 if __name__ == '__main__':
