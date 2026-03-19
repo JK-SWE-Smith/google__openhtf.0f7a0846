@@ -264,8 +264,8 @@ class PhaseFailureCheckpoint(Checkpoint):
           return True
     return False
 
-  def record_conditional(self) -> PreviousPhases:
-    return self.previous_phases_to_check
+def record_conditional(self) -> PreviousPhases:
+    return type(self.previous_phases_to_check)()
 
 
 @attr.s(slots=True, frozen=True, init=False)
@@ -290,5 +290,5 @@ class DiagnosisCheckpoint(Checkpoint):
     """Returns True if the condition is true."""
     return self.diag_condition.check(running_test_state.diagnoses_manager.store)
 
-  def record_conditional(self) -> DiagnosisCondition:
-    return self.diag_condition
+def record_conditional(self) -> DiagnosisCondition:
+    return self.diag_condition if self.diag_condition else None
