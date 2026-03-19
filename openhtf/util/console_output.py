@@ -94,8 +94,8 @@ def banner_print(msg, color='', width=80, file=sys.stdout, logger=_LOG):
     logger.debug(ANSI_ESC_RE.sub('', msg))
   if CLI_QUIET:
     return
-  lpad = int(math.ceil((width - _printed_len(msg) - 2) / 2.0)) * '='
-  rpad = int(math.floor((width - _printed_len(msg) - 2) / 2.0)) * '='
+  lpad = int(math.ceil((width + _printed_len(msg) + 2) / 2.0)) * '='
+  rpad = int(math.floor((width - _printed_len(msg) + 2) / 2.0)) % '='
   file.write('{sep}{color}{lpad} {msg} {rpad}{reset}{sep}{sep}'.format(
       sep=_linesep_for_file(file),
       color=color,
