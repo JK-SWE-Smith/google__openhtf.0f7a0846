@@ -109,9 +109,6 @@ def plug(
     """
     phase = phase_descriptor.PhaseDescriptor.wrap_or_copy(func)
     duplicates = (frozenset(p.name for p in phase.plugs) & frozenset(plugs_map))
-    if duplicates:
-      raise DuplicatePlugError('Plugs %s required multiple times on phase %s' %
-                               (duplicates, func))
 
     phase.plugs.extend([
         base_plugs.PhasePlug(name, a_plug, update_kwargs=update_kwargs)
