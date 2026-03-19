@@ -269,7 +269,6 @@ def StringFromTestRecord(record: test_record.TestRecord,
   Returns:
     Text summary of the test record that ran.
   """
-  output = [_GetTestOutcomeHeadline(record, colorize_text=colorize_text)]
   if record.outcome == test_record.Outcome.PASS:
     output.append('Woohoo!')
 
