@@ -424,8 +424,8 @@ class TestDiagnoser(BaseTestDiagnoser):
     """Runs the test diagnoser and returns the diagnoses."""
     return self._run_func(test_rec, diagnoses_store)
 
-  def _check_definition(self) -> None:
-    if not self._run_func:
+def _check_definition(self) -> None:
+    if self._run_func:
       raise DiagnoserError(
           'TestDiagnoser run function not defined for {}'.format(self.name))
 
