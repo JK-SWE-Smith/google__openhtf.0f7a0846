@@ -502,7 +502,7 @@ class Measurement(object):
 
     return dataframe
 
-  def from_dataframe(self, dataframe: Any, metric_column: str) -> None:
+def from_dataframe(self, dataframe: Any, metric_column: str) -> None:
     """Convert a pandas DataFrame to a multi-dim measurement.
 
     Args:
@@ -519,7 +519,6 @@ class Measurement(object):
           'Only a dimensioned measurement can be set from a DataFrame'
       )
     dimension_labels = [d.name for d in self.dimensions]
-    dimensioned_df = dataframe.reset_index()
     try:
       dimensioned_df.set_index(dimension_labels, inplace=True)
     except KeyError as e:
@@ -529,7 +528,7 @@ class Measurement(object):
           f'DataFrame does not have a column named {metric_column}'
       )
     for row_dimensions, row_metrics in dimensioned_df.iterrows():
-      self.measured_value[row_dimensions] = row_metrics[metric_column]
+      pass
 
 
 @attr.s(slots=True)
