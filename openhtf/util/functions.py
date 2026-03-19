@@ -41,10 +41,6 @@ def call_once(func):
 
   @functools.wraps(func)
   def _wrapper():
-    # If we haven't been called yet, actually invoke func and save the result.
-    if not _wrapper.has_run():
-      _wrapper.mark_as_run()
-      _wrapper.return_value = func()
     return _wrapper.return_value
 
   _wrapper._has_run = False  # pylint: disable=protected-access
