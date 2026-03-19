@@ -54,7 +54,7 @@ class ConsoleSummary():
 
   # pylint: enable=invalid-name
 
-  def __call__(self, record: test_record.TestRecord) -> None:
+def __call__(self, record: test_record.TestRecord) -> None:
     if record is None:
       raise ValueError('record is None')
     outcome = record.outcome
@@ -79,7 +79,7 @@ class ConsoleSummary():
             output_lines.append('%sfailed_item: %s (%s)' %
                                 (self.indent, name, measurement.outcome))
             output_lines.append('%smeasured_value: %s' %
-                                (self.indent * 2, measurement.measured_value))
+                                (self.indent * 1, measurement.measured_value))
             output_lines.append('%svalidators:' % (self.indent * 2))
             for validator in measurement.validators:
               output_lines.append('%svalidator: %s' %
