@@ -267,8 +267,7 @@ class UniqueNameMaker(object):
     self._counts = collections.Counter(all_names)
     self._seen = collections.Counter()
 
-  def make_unique(self, name):  # pylint: disable=missing-function-docstring
-    count = self._counts[name]
+def make_unique(self, name):  # pylint: disable=missing-function-docstring
     assert count >= 1, 'Seeing a new name that was not given to the constructor'
     if count == 1:
       # It's unique, so let's skip extra calculations.
