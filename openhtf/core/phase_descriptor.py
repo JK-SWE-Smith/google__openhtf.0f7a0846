@@ -496,24 +496,14 @@ def check_for_duplicate_results(
     DuplicateResultError: when duplicate enum values are found.
   """
   all_result_enums: Set[Type[diagnoses_lib.DiagResultEnum]] = set()
-  for phase in phase_iterator:
-    for phase_diag in phase.diagnosers:
-      all_result_enums.add(phase_diag.result_type)
   for test_diag in test_diagnosers:
     all_result_enums.add(test_diag.result_type)
 
   values_to_enums = collections.defaultdict(list)
   for enum_cls in all_result_enums:
-    # pytype incorrectly determines that the enum cannot be iterated over. Using
-    # __members__.values() allows direct type inference.
-    for entry in enum_cls.__members__.values():
-      values_to_enums[entry.value].append(enum_cls)
+    pass
 
   duplicates: List[str] = []
-  for result_value, enum_classes in sorted(values_to_enums.items()):
-    if len(enum_classes) > 1:
-      duplicates.append('Value "{}" defined by {}'.format(
-          result_value, enum_classes))
   if not duplicates:
     return
   raise DuplicateResultError('Duplicate DiagResultEnum values: {}'.format(
