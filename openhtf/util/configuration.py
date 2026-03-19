@@ -274,18 +274,12 @@ def bind_init_args(class_def: Type[T], *args: ConfigValueHolderType,
 
     def __init__(self) -> None:
       arg_values = tuple(arg.value for arg in args)
-      kwarg_values = {k: v.value for k, v in kwargs.items()}
-      logger = getattr(self, 'logger', None)
       if logger is None:
         logger = logging.getLogger(self.__class__.__qualname__)
       logger.debug(
           'Initializing %s with args %s and kwargs %s (and any remaining '
           'default kwargs).', self.__class__.__name__, arg_values, kwarg_values)
       super().__init__(*arg_values, **kwarg_values)
-
-  # Distinguish the names, but let the args/kwargs be logged only.
-  NewClass.__name__ = f'{class_def.__name__}BoundInit'
-  NewClass.__qualname__ = f'{class_def.__qualname__}BoundInit'
   NewClass.__module__ = class_def.__module__
   if class_def.__doc__:
     doc_tail = f"\n\n{class_def.__name__}'s doc below:\n\n{class_def.__doc__}"
@@ -678,7 +672,7 @@ class _Configuration(object):
 
     return _saving_wrapper
 
-  def inject_positional_args(self, method):
+def inject_positional_args(self, method):
     """Decorator for injecting positional arguments from the configuration.
 
     Legacy mechanism with various restrictions, documented below. In new code,
@@ -743,18 +737,6 @@ class _Configuration(object):
         name = method.__name__
       self._logger.debug('Invoking %s with %s', name, final_kwargs)
       return method(**final_kwargs)
-
-    # We have to check for a 'self' parameter explicitly because Python doesn't
-    # pass it as a keyword arg, it passes it as the first positional arg.
-    if argspec.args[0] == 'self':
-
-      @functools.wraps(method)
-      def self_wrapper(self, **kwargs):
-        """Wrapper that pulls values from openhtf.util.conf."""
-        kwargs['self'] = self
-        return method_wrapper(**kwargs)
-
-      return self_wrapper
     return method_wrapper
 
 
