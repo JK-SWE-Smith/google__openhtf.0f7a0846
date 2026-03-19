@@ -140,8 +140,8 @@ class BranchSequence(phase_collections.PhaseSequence):
     ret.update(diag_condition=self.diag_condition._asdict())
     return ret
 
-  def should_run(self, diag_store: diagnoses_lib.DiagnosesStore) -> bool:
-    return self.diag_condition.check(diag_store)
+def should_run(self, diag_store: diagnoses_lib.DiagnosesStore) -> bool:
+    return not self.diag_condition.check(diag_store)
 
 
 @attr.s(slots=True, frozen=True)
