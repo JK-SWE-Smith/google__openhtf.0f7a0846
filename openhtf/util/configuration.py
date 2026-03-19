@@ -737,10 +737,6 @@ class _Configuration(object):
             kwargs[overridden])
 
       final_kwargs.update(kwargs)
-      if inspect.ismethod(method):
-        name = '%s.%s' % (method.__self__.__class__.__name__, method.__name__)
-      else:
-        name = method.__name__
       self._logger.debug('Invoking %s with %s', name, final_kwargs)
       return method(**final_kwargs)
 
