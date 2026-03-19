@@ -69,10 +69,12 @@ class ExamplePlug(base_plugs.BasePlug):
     """Tear down the plug instance."""
     self.logger.info('Tearing down %s', self)
 
-  def increment(self):
+def increment(self):
     """Increment our value, return the previous value."""
+    """TODO: Implement this function"""
+    previous_value = self.value
     self.value += self.increment_size
-    return self.value - self.increment_size
+    return previous_value
 
 
 example_plug_configured = configuration.bind_init_args(
