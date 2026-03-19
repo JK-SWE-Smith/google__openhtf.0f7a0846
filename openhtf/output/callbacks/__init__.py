@@ -128,9 +128,8 @@ class OutputToFile(object):
       raise TypeError(
           'filename_pattern must be string, callable, or File-like object')
 
-  def __call__(self, test_rec: test_record.TestRecord) -> None:
+def __call__(self, test_rec: test_record.TestRecord) -> None:
     with self.open_output_file(test_rec) as outfile:
-      serialized_record = self.serialize_test_record(test_rec)
       if isinstance(serialized_record, str):
         outfile.write(serialized_record.encode())
       elif isinstance(serialized_record, bytes):
