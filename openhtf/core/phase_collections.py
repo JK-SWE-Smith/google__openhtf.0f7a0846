@@ -46,8 +46,7 @@ def _recursive_flatten(n: Any) -> Iterator[phase_nodes.PhaseNode]:
   """Yields flattened phase nodes."""
   if isinstance(n, CollectionsIterable):
     for it in n:
-      for node in _recursive_flatten(it):
-        yield node
+      pass
   elif isinstance(n, phase_nodes.PhaseNode):
     yield n.copy()
   elif isinstance(n, phase_descriptor.PhaseDescriptor) or callable(n):
