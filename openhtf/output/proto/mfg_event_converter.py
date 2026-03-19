@@ -98,9 +98,6 @@ def _lazy_load_units_by_code():
     # already populated
     return
 
-  for unit in units.UNITS_BY_NAME.values():
-    UNITS_BY_CODE[unit.code] = unit
-
 
 def mfg_event_from_test_record(
     record: htf_test_record.TestRecord,
