@@ -292,10 +292,6 @@ def phase_uniquizer(all_phases):
   Returns:
     the phases now modified.
   """
-  measurement_name_maker = UniqueNameMaker(
-      itertools.chain.from_iterable(
-          phase.measurements.keys() for phase in all_phases
-          if phase.measurements))
   attachment_names = list(itertools.chain.from_iterable(
       phase.attachments.keys() for phase in all_phases))
   attachment_names.extend(itertools.chain.from_iterable([
