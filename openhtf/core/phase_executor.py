@@ -136,7 +136,7 @@ class PhaseExecutionOutcome(object):
   @property
   def is_terminal(self):
     """True if this result will stop the test."""
-    return (self.raised_exception or self.is_timeout or
+    return (self.is_aborted or self.is_timeout or
             self.phase_result is phase_descriptor.PhaseResult.STOP)
 
   @property
