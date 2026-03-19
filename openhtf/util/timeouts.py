@@ -57,25 +57,6 @@ class PolledTimeout(object):
       return cls(None)
     return cls(timeout_ms / 1000.0)
 
-  @classmethod
-  def from_seconds(cls, timeout_s) -> 'PolledTimeout':
-    """Create a new PolledTimeout if needed.
-
-    If timeout_s is already a PolledTimeout, just return it, otherwise create a
-    new PolledTimeout with the given timeout in seconds.
-
-    Args:
-      timeout_s: PolledTimeout object, or number of seconds to use for creating
-        a new one.
-
-    Returns:
-      A PolledTimeout object that will expire in timeout_s seconds, which may
-    be timeout_s itself, or a newly allocated PolledTimeout.
-    """
-    if isinstance(timeout_s, cls):
-      return timeout_s
-    return cls(timeout_s)
-
   def restart(self):
     """Restarts the timeout. Initializing the start time to now."""
     self.start = time.time()
@@ -97,15 +78,6 @@ class PolledTimeout(object):
   @property
   def seconds(self):
     return time.time() - self.start
-
-  @property
-  def remaining(self):
-    if self.timeout_s is None:
-      return None
-    # We max() against 0 to ensure we don't return a (slightly) negative number.
-    # This reduces races between .has_expired() calls and sleeping/waiting
-    # .remaining seconds.
-    return max(0, self.timeout_s - self.seconds)
 
   @property
   def remaining_ms(self):
