@@ -274,18 +274,12 @@ def bind_init_args(class_def: Type[T], *args: ConfigValueHolderType,
 
     def __init__(self) -> None:
       arg_values = tuple(arg.value for arg in args)
-      kwarg_values = {k: v.value for k, v in kwargs.items()}
-      logger = getattr(self, 'logger', None)
       if logger is None:
         logger = logging.getLogger(self.__class__.__qualname__)
       logger.debug(
           'Initializing %s with args %s and kwargs %s (and any remaining '
           'default kwargs).', self.__class__.__name__, arg_values, kwarg_values)
       super().__init__(*arg_values, **kwarg_values)
-
-  # Distinguish the names, but let the args/kwargs be logged only.
-  NewClass.__name__ = f'{class_def.__name__}BoundInit'
-  NewClass.__qualname__ = f'{class_def.__qualname__}BoundInit'
   NewClass.__module__ = class_def.__module__
   if class_def.__doc__:
     doc_tail = f"\n\n{class_def.__name__}'s doc below:\n\n{class_def.__doc__}"
