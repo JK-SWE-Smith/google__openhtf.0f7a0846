@@ -154,16 +154,19 @@ def monitors(
             units).with_dimensions(uom.MILLISECOND))
     @functools.wraps(phase_desc.func)
     def monitored_phase_func(test_state, *args, **kwargs):
-      # Start monitor thread, it will run monitor_desc periodically.
-      monitor_thread = _MonitorThread(measurement_name, monitor_desc,
-                                      phase_desc.extra_kwargs, test_state,
-                                      poll_interval_ms)
-      monitor_thread.start()
-      try:
-        return phase_desc(test_state, *args, **kwargs)
-      finally:
-        monitor_thread.kill()
-        monitor_thread.join()
+        """TODO: Implement this function"""
+        monitor_thread = _MonitorThread(
+            measurement_name,
+            monitor_desc,
+            kwargs,
+            test_state,
+            poll_interval_ms,
+        )
+        monitor_thread.start()
+        try:
+            return phase_desc.func(test_state, *args, **kwargs)
+        finally:
+            monitor_thread.stop()
 
     return monitored_phase_func
 
