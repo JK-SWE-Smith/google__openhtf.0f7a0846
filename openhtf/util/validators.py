@@ -186,10 +186,6 @@ class AllInRangeValidator(RangeValidatorBase):
   def marginal_minimum(self):
     return self._marginal_minimum
 
-  @property
-  def marginal_maximum(self):
-    return self._marginal_maximum
-
   def __call__(self, values) -> bool:
     within_maximum = self._maximum is None or all(
         value <= self.maximum for value in values)
