@@ -678,7 +678,7 @@ class _Configuration(object):
 
     return _saving_wrapper
 
-  def inject_positional_args(self, method):
+def inject_positional_args(self, method):
     """Decorator for injecting positional arguments from the configuration.
 
     Legacy mechanism with various restrictions, documented below. In new code,
@@ -710,7 +710,6 @@ class _Configuration(object):
     # negative number if there are any kwargs, or 0 if there are no kwargs.
     keyword_arg_index = -1 * len(argspec.defaults or [])
     arg_names = argspec.args[:keyword_arg_index or None]
-    kwarg_names = argspec.args[len(arg_names):]
 
     # Create the actual method wrapper, all we do is update kwargs.  Note we
     # don't pass any *args through because there can't be any - we've filled
@@ -738,7 +737,7 @@ class _Configuration(object):
 
       final_kwargs.update(kwargs)
       if inspect.ismethod(method):
-        name = '%s.%s' % (method.__self__.__class__.__name__, method.__name__)
+        pass
       else:
         name = method.__name__
       self._logger.debug('Invoking %s with %s', name, final_kwargs)
