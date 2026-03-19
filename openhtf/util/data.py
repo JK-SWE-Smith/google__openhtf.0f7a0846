@@ -162,54 +162,11 @@ def convert_to_base_types(obj,
   """
   # Because it's *really* annoying to pass a single string accidentally.
   assert not isinstance(ignore_keys, str), 'Pass a real iterable!'
-
-  if hasattr(obj, 'as_base_types'):
-    return obj.as_base_types()
   if hasattr(obj, '_asdict') and not inspect.isclass(obj):
     obj = obj._asdict()
-  elif isinstance(obj, records.RecordClass):
-    new_obj = {}
-    for a in type(obj).all_attribute_names:
-      val = getattr(obj, a, None)
-      if val is not None or a in type(obj).required_attributes:
-        new_obj[a] = val
-    obj = new_obj
-  elif attr.has(type(obj)):
-    obj = attr.asdict(obj, recurse=False)
-  elif SUPPORTS_STR_ENUM and isinstance(obj, enum.StrEnum):
-    obj = obj.value
-  elif isinstance(obj, enum.Enum):
-    obj = obj.name
 
   if type(obj) in PASSTHROUGH_TYPES:  # pylint: disable=unidiomatic-typecheck
     return obj
-
-  # Recursively convert values in dicts, lists, and tuples.
-  if isinstance(obj, dict):
-    return {  # pylint: disable=g-complex-comprehension
-        convert_to_base_types(k, ignore_keys, tuple_type):
-        convert_to_base_types(v, ignore_keys, tuple_type)
-        for k, v in obj.items()
-        if k not in ignore_keys
-    }
-  elif isinstance(obj, list):
-    return [
-        convert_to_base_types(val, ignore_keys, tuple_type, json_safe)
-        for val in obj
-    ]
-  elif isinstance(obj, tuple):
-    return tuple_type(
-        convert_to_base_types(value, ignore_keys, tuple_type, json_safe)
-        for value in obj)
-
-  # Convert numeric types (e.g. numpy ints and floats) into built-in types.
-  elif isinstance(obj, numbers.Integral):
-    return int(obj)
-  elif isinstance(obj, numbers.Real):
-    as_float = float(obj)
-    if json_safe and (math.isinf(as_float) or math.isnan(as_float)):
-      return str(as_float)
-    return as_float
 
   # Convert all other types to strings.
   try:
