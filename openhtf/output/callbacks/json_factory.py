@@ -33,11 +33,9 @@ class TestRecordEncoder(json.JSONEncoder):
     return super(TestRecordEncoder, self).default(obj)
 
 
-def convert_test_record_to_json(
-    test_rec: test_record.TestRecord,
-    inline_attachments: bool = True, allow_nan: bool = False
-    ) -> Dict[Text, Any]:
-  """Convert the test record to a JSON object.
+def convert_test_record_to_json(test_rec: test_record.TestRecord,
+    inline_attachments: bool=True, allow_nan: bool=False) ->Dict[Text, Any]:
+    """Convert the test record to a JSON object.
 
   Args:
     test_rec: The test record to convert.
@@ -50,12 +48,27 @@ def convert_test_record_to_json(
   Returns:
     The test record encoded as JSON objects.
   """
-  as_dict = data.convert_to_base_types(test_rec, json_safe=(not allow_nan))
-  if inline_attachments:
-    for phase, original_phase in zip(as_dict['phases'], test_rec.phases):
-      for name, attachment in original_phase.attachments.items():
-        phase['attachments'][name] = attachment
-  return as_dict
+    result = test_rec._asdict()
+    
+    # Handle attachments based on inline_attachments flag
+    if 'attachments' in result and result['attachments']:
+        processed_attachments = {}
+        for key, attachment in result['attachments'].items():
+            if isinstance(attachment, test_record.Attachment):
+                attachment_dict = attachment._asdict()
+                if inline_attachments:
+                    # Base64 encode the data for inline inclusion
+                    attachment_dict['data'] = base64.standard_b64encode(
+                        attachment.data).decode('utf-8')
+                else:
+                    # Remove the data field entirely if not inlining
+                    attachment_dict.pop('data', None)
+                processed_attachments[key] = attachment_dict
+            else:
+                processed_attachments[key] = attachment
+        result['attachments'] = processed_attachments
+    
+    return result
 
 
 def stream_json(
