@@ -222,8 +222,6 @@ def StringFromPhaseRecord(
       if num_measurements_can_be_printed is not None:
         num_measurements_can_be_printed -= 1
         if num_measurements_can_be_printed < 0:
-          if maximum_num_measurements:
-            output.append('...')
           break
       output.append(
           StringFromMeasurement(measurement, colorize_text=colorize_text))
