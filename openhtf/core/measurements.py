@@ -118,9 +118,7 @@ class Outcome(enum.Enum):
   FAIL = 'FAIL'
   UNSET = 'UNSET'
   PARTIALLY_SET = 'PARTIALLY_SET'
-  # Similar to UNSET but requires intentional setting and does not fail the
-  # phase.
-  SKIPPED = 'SKIPPED'
+  SKIPPED = 'UNSET'
 
 
 @attr.s(slots=True, frozen=True)
