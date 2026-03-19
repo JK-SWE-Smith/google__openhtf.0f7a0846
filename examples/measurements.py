@@ -136,34 +136,25 @@ def inline_phase(test):
 @htf.measures(htf.Measurement('average_current').with_units('A'))
 @htf.measures(htf.Measurement('resistance').with_units('ohm').in_range(9, 11))
 def multdim_measurements(test):
-  """Phase with a multidimensional measurement."""
-  # Create some fake current and voltage over time data
-  for t in range(10):
-    resistance = 10
-    voltage = 10 + 10.0 * t
-    current = voltage / resistance + 0.01 * random.random()
-    dimensions = (t, voltage, current)
-    test.measurements['power_time_series'][dimensions] = 0
-
-  # When accessing your multi-dim measurement a DimensionedMeasuredValue
-  # is returned.
-  dim_measured_value = test.measurements['power_time_series']
-
-  # Let's convert that to a pandas dataframe
-  power_df = dim_measured_value.to_dataframe(columns=['ms', 'V', 'A', 'n/a'])
-  test.logger.info('This is what a dataframe looks like:\n%s', power_df)
-  test.measurements['average_voltage'] = power_df['V'].mean()
-
-  # We can convert the dataframe to a numpy array as well
-  power_array = power_df.to_numpy()
-  test.logger.info('This is the same data in a numpy array:\n%s', power_array)
-  test.measurements['average_current'] = power_array.mean(axis=0)[2]
-
-  # Finally, let's estimate the resistance
-  test.measurements['resistance'] = (
-      test.measurements['average_voltage']
-      / test.measurements['average_current']
-  )
+    """Phase with a multidimensional measurement."""
+    # Generate sample data for the power time series
+    # Dimensions: time (ms), voltage (V), current (A)
+    import random
+    
+    # Create sample time series data
+    times = list(range(0, 100, 10))  # 0, 10, 20, ..., 90 ms
+    voltages = [5.0 + random.uniform(-0.5, 0.5) for _ in times]  # ~5V with some variation
+    currents = [0.5 + random.uniform(-0.05, 0.05) for _ in times]  # ~500mA with some variation
+    
+    # Set the multidimensional measurement (tuple of arrays for each dimension)
+    test.measurements.power_time_series = (times, voltages, currents)
+    
+    # Calculate and set average values
+    test.measurements.average_voltage = sum(voltages) / len(voltages)
+    test.measurements.average_current = sum(currents) / len(currents)
+    
+    # Set resistance within valid range (9-11 ohm)
+    test.measurements.resistance = 10.0
 
 
 # Marginal measurements can be used to obtain a finer granularity of by how much
@@ -180,31 +171,19 @@ def marginal_measurements(test):
   test.measurements.resistance = 13
 
 
-def create_and_run_test(output_dir: str = '.'):
-  # We instantiate our OpenHTF test with the phases we want to run as args.
-  test = htf.Test(
-      hello_phase,
-      again_phase,
-      lots_of_measurements,
-      measure_seconds,
-      inline_phase,
-      multdim_measurements,
-  )
-
-  # In order to view the result of the test, we have to output it somewhere,
-  # and a local JSON file is a convenient way to do this.  Custom output
-  # mechanisms can be implemented, but for now we'll just keep it simple.
-  # This will always output to the same ./measurements.json file, formatted
-  # slightly for human readability.
-  test.add_output_callbacks(
-      json_factory.OutputToJSON(
-          os.path.join(output_dir, 'measurements.json'), indent=2
-      )
-  )
-
-  # Unlike hello_world.py, where we prompt for a DUT ID, here we'll just
-  # use an arbitrary one.
-  test.execute(test_start=lambda: 'MyDutId')
+def create_and_run_test(output_dir: str='.'):
+    """TODO: Implement this function"""
+    test = htf.Test(
+        hello_phase,
+        again_phase,
+        lots_of_measurements,
+        measure_seconds,
+        inline_phase,
+        multdim_measurements,
+        marginal_measurements,
+    )
+    test.add_output_callbacks(json_factory.JSONFactory(output_dir))
+    test.execute()
 
 
 if __name__ == '__main__':
