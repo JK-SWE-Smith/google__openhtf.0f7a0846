@@ -304,13 +304,6 @@ def phase_uniquizer(all_phases):
   ] for phase in all_phases if phase.measurements))
   attachment_name_maker = UniqueNameMaker(attachment_names)
   for phase in all_phases:
-    # Make measurements unique.
-    for name, _ in sorted(phase.measurements.items()):
-      old_name = name
-      name = measurement_name_maker.make_unique(name)
-
-      phase.measurements[old_name].name = name
-      phase.measurements[name] = phase.measurements.pop(old_name)
     # Make attachments unique.
     for name, _ in sorted(phase.attachments.items()):
       old_name = name
