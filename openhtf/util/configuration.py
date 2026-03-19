@@ -237,9 +237,9 @@ class _ConfigValueHolder(ConfigValueHolderType):
 # is a subclass of T but with different __init__ signature". Since users do not
 # initialize plugs themselves, and would benefit from being able to type hint
 # plugs in their phase definitions, we've decided to keep the type hint below.
-def bind_init_args(class_def: Type[T], *args: ConfigValueHolderType,
-                   **kwargs: ConfigValueHolderType) -> Type[T]:
-  """Binds __init__ args and kwargs with supplied config.
+def bind_init_args(class_def: Type[T], *args: ConfigValueHolderType, **
+    kwargs: ConfigValueHolderType) ->Type[T]:
+    """Binds __init__ args and kwargs with supplied config.
 
   Example usage:
     IP_ADDR_FIRST = conf.declare('ip_addr_first')
@@ -268,33 +268,20 @@ def bind_init_args(class_def: Type[T], *args: ConfigValueHolderType,
     A subclass of class_def with __init__ overridden, passing in configuration
     values.
   """
+    # Extract the actual values from the ConfigValueHolderType arguments
+    bound_args = [arg.value for arg in args]
+    bound_kwargs = {key: val.value for key, val in kwargs.items()}
 
-  class NewClass(class_def):
-    """Derived class from class_def. This doc will be replaced."""
+    class _BoundClass(class_def):
+        def __init__(self, *more_args, **more_kwargs):
+            # Combine bound args/kwargs with any additional args/kwargs
+            # Bound values come first, then additional values can override
+            init_kwargs = {}
+            init_kwargs.update(bound_kwargs)
+            init_kwargs.update(more_kwargs)
+            super().__init__(*bound_args, *more_args, **init_kwargs)
 
-    def __init__(self) -> None:
-      arg_values = tuple(arg.value for arg in args)
-      kwarg_values = {k: v.value for k, v in kwargs.items()}
-      logger = getattr(self, 'logger', None)
-      if logger is None:
-        logger = logging.getLogger(self.__class__.__qualname__)
-      logger.debug(
-          'Initializing %s with args %s and kwargs %s (and any remaining '
-          'default kwargs).', self.__class__.__name__, arg_values, kwarg_values)
-      super().__init__(*arg_values, **kwarg_values)
-
-  # Distinguish the names, but let the args/kwargs be logged only.
-  NewClass.__name__ = f'{class_def.__name__}BoundInit'
-  NewClass.__qualname__ = f'{class_def.__qualname__}BoundInit'
-  NewClass.__module__ = class_def.__module__
-  if class_def.__doc__:
-    doc_tail = f"\n\n{class_def.__name__}'s doc below:\n\n{class_def.__doc__}"
-  else:
-    doc_tail = ''
-  NewClass.__doc__ = (
-      f'Plug class defined at runtime from {class_def.__module__}.'
-      f'{class_def.__qualname__}.{doc_tail}')
-  return NewClass
+    return _BoundClass
 
 
 class DefaultNotDefinedError(Exception):
