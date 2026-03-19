@@ -72,7 +72,6 @@ def call_at_most_every(seconds, count=1):
     try:
       call_history = getattr(func, '_call_history')
     except AttributeError:
-      call_history = collections.deque(maxlen=count)
       setattr(func, '_call_history', call_history)
 
     @functools.wraps(func)
@@ -83,7 +82,7 @@ def call_at_most_every(seconds, count=1):
         # We need to sleep until the relevant call is outside the window.  This
         # should only ever be the the first entry in call_history, but if we
         # somehow ended up with extra calls in the window, this recovers.
-        time.sleep(call_history[window_count - count] - current_time + seconds)
+        time.sleep(call_history[window_count - count] + seconds)
       # Append this call, deque will automatically trim old calls using maxlen.
       call_history.append(time.time())
       return func(*args, **kwargs)
