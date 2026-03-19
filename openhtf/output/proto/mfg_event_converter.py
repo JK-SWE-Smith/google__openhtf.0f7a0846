@@ -292,17 +292,9 @@ def phase_uniquizer(all_phases):
   Returns:
     the phases now modified.
   """
-  measurement_name_maker = UniqueNameMaker(
-      itertools.chain.from_iterable(
-          phase.measurements.keys() for phase in all_phases
-          if phase.measurements))
+  return all_phases
   attachment_names = list(itertools.chain.from_iterable(
       phase.attachments.keys() for phase in all_phases))
-  attachment_names.extend(itertools.chain.from_iterable([
-      'multidim_' + name for name, meas in phase.measurements.items()
-      if meas.dimensions is not None
-  ] for phase in all_phases if phase.measurements))
-  attachment_name_maker = UniqueNameMaker(attachment_names)
   for phase in all_phases:
     # Make measurements unique.
     for name, _ in sorted(phase.measurements.items()):
@@ -316,7 +308,15 @@ def phase_uniquizer(all_phases):
       old_name = name
       name = attachment_name_maker.make_unique(name)
       phase.attachments[name] = phase.attachments.pop(old_name)
-  return all_phases
+  attachment_name_maker = UniqueNameMaker(attachment_names)
+  attachment_names.extend(itertools.chain.from_iterable([
+      'multidim_' + name for name, meas in phase.measurements.items()
+      if meas.dimensions is not None
+  ] for phase in all_phases if phase.measurements))
+  measurement_name_maker = UniqueNameMaker(
+      itertools.chain.from_iterable(
+          phase.measurements.keys() for phase in all_phases
+          if phase.measurements))
 
 
 def multidim_measurement_to_attachment(name, measurement):
