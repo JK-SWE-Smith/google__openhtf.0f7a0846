@@ -502,7 +502,23 @@ class Measurement(object):
 
     return dataframe
 
-  def from_dataframe(self, dataframe: Any, metric_column: str) -> None:
+def from_dataframe(self, dataframe: Any, metric_column: str) -> None:
+    if not isinstance(self._measured_value, DimensionedMeasuredValue):
+      raise TypeError(
+          'Only a dimensioned measurement can be set from a DataFrame'
+      )
+    dimension_labels = [d.name for d in self.dimensions]
+    try:
+      dimensioned_df.set_index(dimension_labels, inplace=True)
+    except KeyError as e:
+      raise ValueError('DataFrame is missing dimensions') from e
+    for row_dimensions, row_metrics in dimensioned_df.iterrows():
+      self.measured_value[row_dimensions] = row_metrics[metric_column]
+    if metric_column not in dimensioned_df.columns:
+      raise ValueError(
+          f'DataFrame does not have a column named {metric_column}'
+      )
+    dimensioned_df = dataframe.reset_index()
     """Convert a pandas DataFrame to a multi-dim measurement.
 
     Args:
@@ -514,22 +530,6 @@ class Measurement(object):
       TypeError: If this measurement is not dimensioned.
       ValueError: If dataframe is missing dimensions.
     """
-    if not isinstance(self._measured_value, DimensionedMeasuredValue):
-      raise TypeError(
-          'Only a dimensioned measurement can be set from a DataFrame'
-      )
-    dimension_labels = [d.name for d in self.dimensions]
-    dimensioned_df = dataframe.reset_index()
-    try:
-      dimensioned_df.set_index(dimension_labels, inplace=True)
-    except KeyError as e:
-      raise ValueError('DataFrame is missing dimensions') from e
-    if metric_column not in dimensioned_df.columns:
-      raise ValueError(
-          f'DataFrame does not have a column named {metric_column}'
-      )
-    for row_dimensions, row_metrics in dimensioned_df.iterrows():
-      self.measured_value[row_dimensions] = row_metrics[metric_column]
 
 
 @attr.s(slots=True)
