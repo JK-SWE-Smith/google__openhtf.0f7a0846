@@ -237,8 +237,8 @@ class DiagnosesManager(object):
         test_rec.add_diagnosis(diag)
       self._add_diagnosis(diag)
 
-  def execute_test_diagnoser(self, diagnoser: 'BaseTestDiagnoser',
-                             test_rec: test_record.TestRecord) -> None:
+def execute_test_diagnoser(self, diagnoser: 'BaseTestDiagnoser', test_rec:
+    test_record.TestRecord) ->None:
     """Execute a test diagnoser.
 
     Args:
@@ -252,7 +252,8 @@ class DiagnosesManager(object):
     for diag in self._convert_result(diagnosis_or_diagnoses, diagnoser):
       if diag.is_internal:
         raise InvalidDiagnosisError(
-            'Test-level diagnosis {} cannot be Internal'.format(diag))
+            'Test Diagnoser {} returned an internal diagnosis.'.format(
+                diagnoser.name))
       test_rec.add_diagnosis(diag)
       self._add_diagnosis(diag)
 
