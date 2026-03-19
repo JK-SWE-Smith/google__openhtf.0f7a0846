@@ -140,8 +140,8 @@ class BranchSequence(phase_collections.PhaseSequence):
     ret.update(diag_condition=self.diag_condition._asdict())
     return ret
 
-  def should_run(self, diag_store: diagnoses_lib.DiagnosesStore) -> bool:
-    return self.diag_condition.check(diag_store)
+def should_run(self, diag_store: diagnoses_lib.DiagnosesStore) -> bool:
+    return not self.diag_condition.check(diag_store)
 
 
 @attr.s(slots=True, frozen=True)
@@ -288,7 +288,7 @@ class DiagnosisCheckpoint(Checkpoint):
       running_test_state: 'test_state.TestState',
       subtest_rec: Optional[test_record.SubtestRecord] = None) -> bool:
     """Returns True if the condition is true."""
-    return self.diag_condition.check(running_test_state.diagnoses_manager.store)
+    return not self.diag_condition.check(running_test_state.diagnoses_manager.store)
 
   def record_conditional(self) -> DiagnosisCondition:
     return self.diag_condition
