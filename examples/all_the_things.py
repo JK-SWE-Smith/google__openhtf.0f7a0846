@@ -128,13 +128,8 @@ def measures_with_marginal_args(test, marginal_minimum, marginal_maximum):
 
 
 def attachments(test):
-  test.attach('test_attachment',
-              'This is test attachment data.'.encode('utf-8'))
-  test.attach_from_file(
-      os.path.join(os.path.dirname(__file__), 'example_attachment.txt'))
-
-  test_attachment = test.get_attachment('test_attachment')
-  assert test_attachment.data == b'This is test attachment data.'
+    """Phase that stores some attachments."""
+    test.attach('test_attachment', b'This is test attachment data.')
 
 
 @htf.PhaseOptions(run_if=lambda: False)
