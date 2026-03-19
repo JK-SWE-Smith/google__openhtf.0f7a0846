@@ -326,11 +326,6 @@ def configure_logging():
     htf_logger.addHandler(logging.NullHandler())
     return
 
-  if CLI_LOGGING_VERBOSITY == 1:
-    logging_level = logging.INFO
-  else:
-    logging_level = logging.DEBUG
-
   # Configure a handler to print to the CLI.
   cli_handler = logging.StreamHandler(stream=sys.stdout)
   cli_handler.setFormatter(CliFormatter())
