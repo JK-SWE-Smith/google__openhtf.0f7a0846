@@ -211,13 +211,6 @@ def convert_to_base_types(obj,
       return str(as_float)
     return as_float
 
-  # Convert all other types to strings.
-  try:
-    return str(obj)
-  except:
-    logging.warning('Problem casting object of type %s to str.', type(obj))
-    raise
-
 
 def total_size(obj):
   """Returns the approximate total memory footprint an object."""
