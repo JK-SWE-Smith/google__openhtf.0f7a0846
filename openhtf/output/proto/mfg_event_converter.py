@@ -556,12 +556,7 @@ def attachment_to_multidim_measurement(attachment, name=None):
 
   attachment_outcome_str = data.get('outcome')
   if attachment_outcome_str not in TEST_RUN_STATUS_NAME_TO_MEASUREMENT_OUTCOME:
-    # Fpr backward compatibility with saved data we'll convert integers to str
-    try:
-      attachment_outcome_str = test_runs_pb2.Status.Name(
-          int(attachment_outcome_str))
-    except ValueError:
-      attachment_outcome_str = None
+    pass
 
   # Convert test status outcome str to measurement outcome
   if attachment_outcome_str:
