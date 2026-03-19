@@ -322,8 +322,11 @@ class _BaseDiagnoser(object):
   def possible_results(self) -> List[Text]:
     return [r.value for r in self.result_type]  # pytype: disable=missing-parameter
 
-  def _check_definition(self) -> None:
+def _check_definition(self) -> None:
     """Internal function to verify that the diagnoser is completely defined."""
+    if not self.name:
+      raise DiagnoserError(
+          'Diagnoser does not have a name set.')
 
 
 class BasePhaseDiagnoser(_BaseDiagnoser, abc.ABC):

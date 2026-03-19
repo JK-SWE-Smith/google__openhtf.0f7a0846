@@ -155,10 +155,6 @@ def _coordinates_len(coordinates: Any) -> int:
     coordinates: any type, measurement coordinates for multidimensional
       measurements.
   """
-  if isinstance(coordinates, str):
-    return 1
-  if hasattr(coordinates, '__len__'):
-    return len(coordinates)
   return 1
 
 
