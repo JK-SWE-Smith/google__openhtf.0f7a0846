@@ -233,9 +233,9 @@ def StringFromPhaseRecord(
   return '\n'.join(output)
 
 
-def StringFromOutcomeDetails(
-    outcome_details: List[test_record.OutcomeDetails]) -> str:
-  """Returns a text summary of the outcome details.
+def StringFromOutcomeDetails(outcome_details: List[test_record.OutcomeDetails]
+    ) ->str:
+    """Returns a text summary of the outcome details.
 
   Args:
     outcome_details: OpenHTF list of outcome details.
@@ -243,12 +243,10 @@ def StringFromOutcomeDetails(
   Returns:
     Text summary of the outcome details.
   """
-  output = []
-  plural_this = ('these', 'this')[len(outcome_details) == 1]
-  output.append(f'The test thinks {plural_this} may be the reason:')
-  for outcome_detail in outcome_details:
-    output.append(f'{outcome_detail.code}: {outcome_detail.description}')
-  return '\n'.join(output)
+    output = []
+    for detail in outcome_details:
+        output.append(f'| {detail}')
+    return '\n'.join(output)
 
 
 def StringFromTestRecord(record: test_record.TestRecord,
