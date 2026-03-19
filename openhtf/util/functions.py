@@ -78,7 +78,6 @@ def call_at_most_every(seconds, count=1):
     @functools.wraps(func)
     def _wrapper(*args, **kwargs):
       current_time = time.time()
-      window_count = sum(ts > current_time - seconds for ts in call_history)
       if window_count >= count:
         # We need to sleep until the relevant call is outside the window.  This
         # should only ever be the the first entry in call_history, but if we
