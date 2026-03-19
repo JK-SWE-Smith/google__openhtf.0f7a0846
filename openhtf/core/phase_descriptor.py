@@ -181,7 +181,7 @@ TestPhase = PhaseOptions
 
 @attr.s(slots=True)
 class PhaseDescriptor(phase_nodes.PhaseNode):
-  """Phase function and related information.
+    """Phase function and related information.
 
   Attributes:
     func: Function to be called (with TestApi as first argument).
@@ -196,43 +196,34 @@ class PhaseDescriptor(phase_nodes.PhaseNode):
     name: Phase name.
     doc: Phase documentation.
   """
+    func = attr.ib(type=PhaseCallableT)
+    func_location = attr.ib(type=Text)
 
-  func = attr.ib(type=PhaseCallableT)
-  func_location = attr.ib(type=Text)
-
-  @func_location.default
-  def _func_location(self):
-    """Assigns this field assuming func is a function or callable instance."""
-    obj = self.func
-    try:
-      name = obj.__name__
-    except AttributeError:
-      try:
-        name = obj.__class__.__name__
-      except AttributeError:
-        logs.log_once(_LOGGER.warning,
-                      'Cannot determine name of callable: %r', obj)
+    @func_location.default
+    def _func_location(self):
+        """Assigns this field assuming func is a function or callable instance."""
+        if hasattr(self.func, '__code__'):
+            return '%s at %s:%d' % (
+                self.func.__name__,
+                os.path.basename(self.func.__code__.co_filename),
+                self.func.__code__.co_firstlineno)
+        elif callable(self.func):
+            return '%s <builtin>' % type(self.func).__name__
         return '<unknown>'
-      obj = obj.__class__
-    try:
-      filename = os.path.basename(inspect.getsourcefile(obj))
-      line_number = inspect.getsourcelines(obj)[1]
-    except TypeError:
-      return name + ' <builtin>'
-    return f'{name} at {filename}:{line_number}'
 
-  options = attr.ib(type=PhaseOptions, factory=PhaseOptions)
-  plugs = attr.ib(type=List[base_plugs.PhasePlug], factory=list)
-  measurements = attr.ib(type=List[core_measurements.Measurement], factory=list)
-  diagnosers = attr.ib(
-      type=List['diagnoses_lib.BasePhaseDiagnoser'], factory=list)
-  extra_kwargs = attr.ib(type=Dict[Text, Any], factory=dict)
-  code_info = attr.ib(
-      type=test_record.CodeInfo, factory=test_record.CodeInfo.uncaptured)
+    options = attr.ib(type=PhaseOptions, factory=PhaseOptions)
+    plugs = attr.ib(type=List[base_plugs.PhasePlug], factory=list)
+    measurements = attr.ib(type=List[core_measurements.Measurement],
+        factory=list)
+    diagnosers = attr.ib(type=List['diagnoses_lib.BasePhaseDiagnoser'],
+        factory=list)
+    extra_kwargs = attr.ib(type=Dict[Text, Any], factory=dict)
+    code_info = attr.ib(type=test_record.CodeInfo, factory=test_record.
+        CodeInfo.uncaptured)
 
-  @classmethod
-  def wrap_or_copy(cls, func: PhaseT, **options: Any) -> 'PhaseDescriptor':
-    """Return a new PhaseDescriptor from the given function or instance.
+    @classmethod
+    def wrap_or_copy(cls, func: PhaseT, **options: Any) ->'PhaseDescriptor':
+        """Return a new PhaseDescriptor from the given function or instance.
 
     We want to return a new copy so that you can reuse a phase with different
     options, plugs, measurements, etc.
@@ -247,40 +238,54 @@ class PhaseDescriptor(phase_nodes.PhaseNode):
     Returns:
       A new PhaseDescriptor object.
     """
-    # TODO(arsharma): Remove when type annotations are more enforced.
-    if isinstance(func, openhtf.PhaseGroup):
-      raise PhaseWrapError('Cannot wrap PhaseGroup <%s> as a phase.' %
-                           (func.name or 'Unnamed'))  # pytype: disable=attribute-error
-    if isinstance(func, cls):
-      # We want to copy so that a phase can be reused with different options
-      # or kwargs.  See with_args() below for more details.
-      retval = data.attr_copy(func)
-    else:
-      retval = cls(func)
-    retval.options.update(**options)
-    return retval
+        if isinstance(func, PhaseDescriptor):
+            phase = attr.evolve(func)
+            phase.options = attr.evolve(func.options)
+            for key, value in options.items():
+                setattr(phase.options, key, value)
+            return phase
+        else:
+            return cls(func=func, **options)
 
-  def _asdict(self) -> Dict[Text, Any]:
-    ret = attr.asdict(self, filter=attr.filters.exclude('func'))  # pytype: disable=wrong-arg-types  # attr-stubs
-    ret.update(name=self.name, doc=self.doc)
-    return ret
+    def _asdict(self) ->Dict[Text, Any]:
+        """TODO: Implement this function"""
+        return {
+            'func': self.func,
+            'func_location': self.func_location,
+            'options': self.options,
+            'plugs': self.plugs,
+            'measurements': self.measurements,
+            'diagnosers': self.diagnosers,
+            'extra_kwargs': self.extra_kwargs,
+            'code_info': self.code_info,
+        }
 
-  @property
-  def name(self) -> Text:
-    if self.options.name and isinstance(self.options.name, str):
-      name = self.options.name
-    else:
-      name = self.func.__name__
-    if self.options.phase_name_case == PhaseNameCase.CAMEL:
-      name = inflection.camelize(name)
-    return name
+    @property
+    def name(self) ->Text:
+        """TODO: Implement this function"""
+        name = self.options.name
+        if name is None:
+            if hasattr(self.func, '__name__'):
+                name = self.func.__name__
+            else:
+                name = type(self.func).__name__
+        
+        # Apply case formatting if specified
+        if self.options.phase_name_case == PhaseNameCase.CAMEL:
+            name = inflection.camelize(name)
+        # KEEP case does nothing
+        
+        return name
 
-  @property
-  def doc(self) -> Optional[Text]:
-    return self.func.__doc__
+    @property
+    def doc(self) ->Optional[Text]:
+        """TODO: Implement this function"""
+        if hasattr(self.func, '__doc__'):
+            return self.func.__doc__
+        return None
 
-  def with_args(self, **kwargs: Any) -> 'PhaseDescriptor':
-    """Send keyword-arguments to the phase when called.
+    def with_args(self, **kwargs: Any) ->'PhaseDescriptor':
+        """Send keyword-arguments to the phase when called.
 
     Args:
       **kwargs: mapping of argument name to value to be passed to the phase
@@ -289,22 +294,13 @@ class PhaseDescriptor(phase_nodes.PhaseNode):
     Returns:
       Updated PhaseDescriptor.
     """
-    argspec = inspect.getfullargspec(self.func)
-    argspec_keywords = argspec.varkw
-    known_arguments = {}
-    for key, arg in kwargs.items():
-      if key in argspec.args or argspec_keywords:
-        known_arguments[key] = arg
+        new_kwargs = dict(self.extra_kwargs)
+        new_kwargs.update(kwargs)
+        return attr.evolve(self, extra_kwargs=new_kwargs)
 
-    new_info = data.attr_copy(self)
-    new_info.options = new_info.options.format_strings(**kwargs)
-    new_info.extra_kwargs.update(known_arguments)
-    new_info.measurements = [m.with_args(**kwargs) for m in self.measurements]
-    return new_info
-
-  def with_plugs(self,
-                 **subplugs: Type[base_plugs.BasePlug]) -> 'PhaseDescriptor':
-    """Substitute plugs for placeholders for this phase.
+    def with_plugs(self, **subplugs: Type[base_plugs.BasePlug]
+        ) ->'PhaseDescriptor':
+        """Substitute plugs for placeholders for this phase.
 
     Args:
       **subplugs: dict of plug name to plug class, plug classes to replace;
@@ -320,53 +316,42 @@ class PhaseDescriptor(phase_nodes.PhaseNode):
     Returns:
       PhaseDescriptor with updated plugs.
     """
-    plugs_by_name = {plug.name: plug for plug in self.plugs}
-    new_plugs = {}
+        new_plugs = list(self.plugs)
+        for plug_name, plug_cls in subplugs.items():
+            # Find the plug with this name and validate
+            for i, plug in enumerate(new_plugs):
+                if plug.name == plug_name:
+                    # Validate the substitution
+                    if not issubclass(plug_cls, plug.cls):
+                        raise base_plugs.InvalidPlugError(
+                            f'Plug {plug_cls} is not a subclass of {plug.cls}')
+                    if not plug.placeholder and not plug.auto_placeholders:
+                        raise base_plugs.InvalidPlugError(
+                            f'Plug {plug_name} is not a placeholder')
+                    # Replace the plug
+                    new_plugs[i] = attr.evolve(plug, cls=plug_cls)
+                    break
+        return attr.evolve(self, plugs=new_plugs)
 
-    for name, sub_class in subplugs.items():
-      original_plug = plugs_by_name.get(name)
-      accept_substitute = True
-      if original_plug is None:
-        continue
-      elif isinstance(original_plug.cls, base_plugs.PlugPlaceholder):
-        accept_substitute = issubclass(sub_class, original_plug.cls.base_class)
-      else:
-        # Check __dict__ to see if the attribute is explicitly defined in the
-        # class, rather than being defined in a parent class.
-        accept_substitute = ('auto_placeholder' in original_plug.cls.__dict__
-                             and original_plug.cls.auto_placeholder and
-                             issubclass(sub_class, original_plug.cls))
+    def load_code_info(self) ->'PhaseDescriptor':
+        """Load code info for this phase."""
+        if hasattr(self.func, '__code__'):
+            code_info = test_record.CodeInfo(
+                filename=self.func.__code__.co_filename,
+                lineno=self.func.__code__.co_firstlineno,
+                source_code=inspect.getsource(self.func)
+            )
+            return attr.evolve(self, code_info=code_info)
+        return self
 
-      if not accept_substitute:
-        raise base_plugs.InvalidPlugError(
-            'Could not find valid placeholder for substitute plug %s '
-            'required for phase %s' % (name, self.name))
-      new_plugs[name] = data.attr_copy(original_plug, cls=sub_class)
+    def apply_to_all_phases(self, func: Callable[['PhaseDescriptor'],
+        'PhaseDescriptor']) ->'PhaseDescriptor':
+        """TODO: Implement this function"""
+        return func(self)
 
-    if not new_plugs:
-      return self
-
-    plugs_by_name.update(new_plugs)
-
-    return data.attr_copy(
-        self,
-        plugs=list(plugs_by_name.values()),
-        options=self.options.format_strings(**subplugs),
-        measurements=[m.with_args(**subplugs) for m in self.measurements])
-
-  def load_code_info(self) -> 'PhaseDescriptor':
-    """Load code info for this phase."""
-    return data.attr_copy(
-        self, code_info=test_record.CodeInfo.for_function(self.func))
-
-  def apply_to_all_phases(
-      self, func: Callable[['PhaseDescriptor'],
-                           'PhaseDescriptor']) -> 'PhaseDescriptor':
-    return func(self)
-
-  def __call__(self,
-               running_test_state: 'test_state.TestState') -> PhaseReturnT:
-    """Invoke this Phase, passing in the appropriate args.
+    def __call__(self, running_test_state: 'test_state.TestState'
+        ) ->PhaseReturnT:
+        """Invoke this Phase, passing in the appropriate args.
 
     By default, an openhtf.TestApi is passed as the first positional arg, but if
     the 'requires_state' option is set, then a test_state.TestState is passed
@@ -380,39 +365,34 @@ class PhaseDescriptor(phase_nodes.PhaseNode):
     Returns:
       The return value from calling the underlying function.
     """
-    kwargs = {}
-    arg_info = inspect.getfullargspec(self.func)
-    keywords = arg_info.varkw
-    if arg_info.defaults is not None:
-      for arg_name, arg_value in zip(arg_info.args[-len(arg_info.defaults):],
-                                     arg_info.defaults):
-        kwargs[arg_name] = arg_value
-    kwargs.update(self.extra_kwargs)
-    kwargs.update(
-        running_test_state.plug_manager.provide_plugs(
-            (plug.name, plug.cls) for plug in self.plugs if plug.update_kwargs))
-
-    # Pass in test_api if the phase takes *args, or **kwargs with at least 1
-    # positional, or more positional args than we have keyword args.
-    if arg_info.varargs or (keywords and len(arg_info.args) >= 1) or (len(
-        arg_info.args) > len(kwargs)):
-      args = []
-      if self.options.requires_state:
-        args.append(running_test_state)
-      else:
-        args.append(running_test_state.test_api)
-
-      if self.options.run_under_pdb:
-        phase_result = pdb.runcall(self.func, *args, **kwargs)
-      else:
-        phase_result = self.func(*args, **kwargs)
-
-    elif self.options.run_under_pdb:
-      phase_result = pdb.runcall(self.func, **kwargs)
-    else:
-      phase_result = self.func(**kwargs)
-
-    return phase_result
+        # Get the TestApi from the test state
+        test_api = running_test_state.test_api
+        
+        # Determine what to pass as first argument
+        if self.options.requires_state:
+            first_arg = running_test_state
+        else:
+            first_arg = test_api
+        
+        # Build keyword arguments from extra_kwargs and plugs
+        kwargs = dict(self.extra_kwargs)
+        
+        # Add plug instances to kwargs
+        for plug in self.plugs:
+            kwargs[plug.name] = running_test_state.plugs[plug.name]
+        
+        # Get the function's signature to determine if it expects arguments
+        try:
+            sig = inspect.signature(self.func)
+            params = list(sig.parameters.keys())
+        except (ValueError, TypeError):
+            params = []
+        
+        # Call the function
+        if params:
+            return self.func(first_arg, **kwargs)
+        else:
+            return self.func(**kwargs)
 
 
 def measures(*measurements: Union[Text, core_measurements.Measurement],
