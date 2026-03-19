@@ -77,16 +77,26 @@ def call_at_most_every(seconds, count=1):
 
     @functools.wraps(func)
     def _wrapper(*args, **kwargs):
-      current_time = time.time()
-      window_count = sum(ts > current_time - seconds for ts in call_history)
-      if window_count >= count:
-        # We need to sleep until the relevant call is outside the window.  This
-        # should only ever be the the first entry in call_history, but if we
-        # somehow ended up with extra calls in the window, this recovers.
-        time.sleep(call_history[window_count - count] - current_time + seconds)
-      # Append this call, deque will automatically trim old calls using maxlen.
-      call_history.append(time.time())
-      return func(*args, **kwargs)
+        current_time = time.time()
+    
+        # Check if we've hit the rate limit
+        if len(call_history) >= count:
+            # Get the oldest call time
+            oldest_call = call_history[0]
+            # Calculate how long since that call
+            time_since_oldest = current_time - oldest_call
+        
+            # If it's been less than 'seconds' seconds, sleep
+            if time_since_oldest < seconds:
+                sleep_time = seconds - time_since_oldest
+                time.sleep(sleep_time)
+                current_time = time.time()
+    
+        # Add current time to history (this will automatically remove oldest if at maxlen)
+        call_history.append(current_time)
+    
+        # Call the original function
+        return func(*args, **kwargs)
 
     return _wrapper
 
