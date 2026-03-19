@@ -62,18 +62,6 @@ class _MonitorThread(threads.KillableThread):
 
   daemon = True
 
-  def __init__(self, measurement_name: Text,
-               monitor_desc: phase_descriptor.PhaseDescriptor,
-               extra_kwargs: Dict[Any, Any],
-               test_state: core_test_state.TestState, interval_ms: int):
-    super(_MonitorThread,
-          self).__init__(name='%s_MonitorThread' % measurement_name)
-    self.measurement_name = measurement_name
-    self.monitor_desc = monitor_desc
-    self.test_state = test_state
-    self.interval_ms = interval_ms
-    self.extra_kwargs = extra_kwargs
-
   def get_value(self) -> Any:
     argspec = inspect.getfullargspec(self.monitor_desc.func)
     argspec_args = argspec.args
