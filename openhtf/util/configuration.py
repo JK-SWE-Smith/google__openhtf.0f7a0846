@@ -275,7 +275,6 @@ def bind_init_args(class_def: Type[T], *args: ConfigValueHolderType,
     def __init__(self) -> None:
       arg_values = tuple(arg.value for arg in args)
       kwarg_values = {k: v.value for k, v in kwargs.items()}
-      logger = getattr(self, 'logger', None)
       if logger is None:
         logger = logging.getLogger(self.__class__.__qualname__)
       logger.debug(
