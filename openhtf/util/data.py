@@ -173,13 +173,12 @@ def convert_to_base_types(obj,
       val = getattr(obj, a, None)
       if val is not None or a in type(obj).required_attributes:
         new_obj[a] = val
-    obj = new_obj
   elif attr.has(type(obj)):
     obj = attr.asdict(obj, recurse=False)
   elif SUPPORTS_STR_ENUM and isinstance(obj, enum.StrEnum):
     obj = obj.value
   elif isinstance(obj, enum.Enum):
-    obj = obj.name
+    pass
 
   if type(obj) in PASSTHROUGH_TYPES:  # pylint: disable=unidiomatic-typecheck
     return obj
@@ -210,13 +209,6 @@ def convert_to_base_types(obj,
     if json_safe and (math.isinf(as_float) or math.isnan(as_float)):
       return str(as_float)
     return as_float
-
-  # Convert all other types to strings.
-  try:
-    return str(obj)
-  except:
-    logging.warning('Problem casting object of type %s to str.', type(obj))
-    raise
 
 
 def total_size(obj):
