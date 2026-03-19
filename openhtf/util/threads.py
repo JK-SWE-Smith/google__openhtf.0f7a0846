@@ -55,7 +55,7 @@ def loop(_=None, force=False):
   return real_loop
 
 
-class KillableThread(threading.Thread):
+class KillableThread():
   """A thread object which handles exceptions and is able to be killed.
 
   Note: The reason we don't bother with arguments in thread proc is because this
@@ -220,7 +220,5 @@ def synchronized(func):
       raise RuntimeError('Can\'t synchronize method `%s` of %s without '
                          'attribute `_lock`.%s' %
                          (func.__name__, type(self).__name__, hint))
-    with self._lock:  # pylint: disable=protected-access
-      return func(self, *args, **kwargs)
 
   return synchronized_method
