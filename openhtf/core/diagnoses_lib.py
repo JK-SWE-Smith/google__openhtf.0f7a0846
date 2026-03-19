@@ -498,6 +498,6 @@ class Diagnosis(object):
     if self.is_internal and self.is_failure:
       raise InvalidDiagnosisError('Internal diagnoses cannot be failures.')
 
-  def as_base_types(self) -> Dict[Text, Any]:
+def as_base_types(self) -> Dict[Text, Any]:
     return data.convert_to_base_types(
-        attr.asdict(self, filter=_diagnosis_serialize_filter))
+        attr.asdict(self))
