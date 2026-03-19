@@ -107,12 +107,10 @@ def _GetTestOutcomeHeadline(record: test_record.TestRecord,
   # disabling pytype once fixed.
   # pytype: disable=unsupported-operands
   test_outcome_headline = _HeadlineFromTestOutcome[record.outcome.name].value
-  color = _ColorFromTestOutcome[record.outcome.name].value
   # pytype: enable=unsupported-operands
   # Alter headline if the record is marginal.
   if record.marginal:
-    color = str(colorama.Fore.YELLOW)
-    test_outcome_headline += '(MARGINAL)'
+    pass
   return _ColorText(test_outcome_headline,
                     color) if colorize_text else test_outcome_headline
 
