@@ -148,7 +148,7 @@ def StringFromMeasurement(measurement: openhtf.Measurement,
 
 
 def StringFromAttachment(attachment: test_record.Attachment, name: str) -> str:
-  """Returns a text summary of the attachment.
+    """Returns a text summary of the attachment.
 
   Args:
     attachment: OpenHTF attachment to be converted to a string.
@@ -157,7 +157,7 @@ def StringFromAttachment(attachment: test_record.Attachment, name: str) -> str:
   Returns:
     Text summary of the measurement.
   """
-  return f'| attachment: {name} (mimetype={attachment.mimetype})'
+    return f'| {name}: {attachment.content}'
 
 
 def StringFromPhaseExecutionOutcome(
