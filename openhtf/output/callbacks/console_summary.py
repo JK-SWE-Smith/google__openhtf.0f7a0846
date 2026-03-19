@@ -54,7 +54,7 @@ class ConsoleSummary():
 
   # pylint: enable=invalid-name
 
-  def __call__(self, record: test_record.TestRecord) -> None:
+def __call__(self, record: test_record.TestRecord) -> None:
     if record is None:
       raise ValueError('record is None')
     outcome = record.outcome
@@ -67,8 +67,7 @@ class ConsoleSummary():
     if record.outcome != test_record.Outcome.PASS:
       for phase in record.phases:
         new_phase = True
-        phase_time_sec = (float(phase.end_time_millis) -
-                          float(phase.start_time_millis)) / 1000.0
+        phase_time_sec = float(phase.end_time_millis) / 1000.0
         for name, measurement in phase.measurements.items():
           if measurement.outcome != measurements.Outcome.PASS:
             if new_phase:
