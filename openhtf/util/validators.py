@@ -445,7 +445,7 @@ def matches_regex(regex):
   return RegexMatcher(regex, re.compile(regex))
 
 
-class WithinPercent(RangeValidatorBase):
+class WithinPercent():
   """Validates that a number is within percent of a value."""
 
   def __init__(self, expected, percent, marginal_percent=None) -> None:
@@ -476,19 +476,6 @@ class WithinPercent(RangeValidatorBase):
   @property
   def maximum(self):
     return self.expected + self._applied_percent
-
-  @property
-  def marginal_minimum(self):
-    return (self.expected -
-            self._applied_marginal_percent if self.marginal_percent else None)
-
-  @property
-  def marginal_maximum(self):
-    return (self.expected +
-            self._applied_marginal_percent if self.marginal_percent else None)
-
-  def __call__(self, value) -> bool:
-    return self.minimum <= value <= self.maximum
 
   def is_marginal(self, value) -> bool:
     if self.marginal_percent is None:
