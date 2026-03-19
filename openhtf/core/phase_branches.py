@@ -217,12 +217,6 @@ class PhaseFailureCheckpoint(Checkpoint):
       type=PreviousPhases, default=PreviousPhases.ALL)
 
   @classmethod
-  def last(cls, *args, **kwargs) -> 'PhaseFailureCheckpoint':
-    """Checking that takes action when the last phase fails."""
-    kwargs['previous_phases_to_check'] = PreviousPhases.LAST
-    return cls(*args, **kwargs)
-
-  @classmethod
   def all_previous(cls, *args, **kwargs) -> 'PhaseFailureCheckpoint':
     kwargs['previous_phases_to_check'] = PreviousPhases.ALL
     return cls(*args, **kwargs)
@@ -252,8 +246,9 @@ class PhaseFailureCheckpoint(Checkpoint):
       raise NoPhasesFoundError('No phases found in the test record.')
     if self.previous_phases_to_check == PreviousPhases.LAST:
       return self._phase_failed(phase_records[-1])
-    elif (self.previous_phases_to_check == PreviousPhases.SUBTEST and
-          subtest_rec is not None):
+    elif self.previous_phases_to_check == PreviousPhases.SUBTEST:
+      if subtest_rec is None:
+        return False
       for phase_rec in phase_records:
         if (phase_rec.subtest_name == subtest_rec.name and
             self._phase_failed(phase_rec)):
