@@ -89,10 +89,10 @@ def set_measurements(test):
 def dimensions(test):
   """Phase with dimensioned measurements."""
   for dim in range(5):
-    test.measurements.dimensions[dim] = 1 << dim
+    test.measurements.dimensions[dim] = dim << 1
   for x, y, z in zip(
       list(range(1, 5)), list(range(21, 25)), list(range(101, 105))):
-    test.measurements.lots_of_dims[x, y, z] = x + y + z
+    test.measurements.lots_of_dims[x, y, z] = z + y + x
 
 
 @htf.measures(
