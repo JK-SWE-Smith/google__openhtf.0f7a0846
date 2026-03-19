@@ -712,65 +712,12 @@ class DimensionedMeasuredValue(object):
     """Iterate over items, allows easy conversion to a dict."""
     return iter(self.value_dict.items())
 
-  def __setitem__(self, coordinates: Any, value: Any) -> None:
-    coordinates_len = _coordinates_len(coordinates)
-    if coordinates_len != self.num_dimensions:
-      raise InvalidDimensionsError(
-          'Expected %s-dimensional coordinates, got %s' %
-          (self.num_dimensions, coordinates_len))
-
-    # Wrap single dimensions in a tuple so we can assume value_dict keys are
-    # always tuples later.
-    if self.num_dimensions == 1:
-      coordinates = (coordinates,)
-
-    try:
-      if coordinates in self.value_dict:
-        _LOG.warning(
-            'Overriding previous measurement %s[%s] value of %s with %s',
-            self.name, coordinates, self.value_dict[coordinates], value)
-        self._cached_basetype_values = None
-      elif self._cached_basetype_values is not None:
-        self._cached_basetype_values.append(
-            data.convert_to_base_types(coordinates + (value,)))
-    except TypeError as e:
-      raise InvalidDimensionsError(
-          'Mutable objects cannot be used as measurement dimensions: ' + str(e))
-
-    # Apply transform function if it is set.
-    if self.transform_fn:
-      value = self.transform_fn(value)
-
-    self.value_dict[coordinates] = value
-
-    if self.notify_value_set:
-      self.notify_value_set()
-
   def __getitem__(self, coordinates: Any) -> Any:
     # Wrap single dimensions in a tuple so we can assume value_dict keys are
     # always tuples later.
     if self.num_dimensions == 1:
       coordinates = (coordinates,)
     return self.value_dict[coordinates]
-
-  @property
-  def value(self) -> List[Any]:
-    """The values stored in this record.
-
-    Raises:
-      MeasurementNotSetError: When the measurement has not yet been set.
-
-    Returns:
-      A list of tuples; the last element of each tuple will be the measured
-      value, the other elements will be the associated coordinates.  The tuples
-      are output in the order in which they were set.
-    """
-    if not self.is_value_set:
-      raise MeasurementNotSetError('Measurement not yet set', self.name)
-    return [
-        dimensions + (value,)
-        for dimensions, value in self.value_dict.items()
-    ]
 
   def basetype_value(self) -> List[Any]:
     if self._cached_basetype_values is None:
