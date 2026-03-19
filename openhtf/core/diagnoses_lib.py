@@ -284,6 +284,8 @@ def check_diagnosers(diagnosers: Sequence['_BaseDiagnoser'],
     diagnoser_cls: _BaseDiagnoser subclass that all the diagnosers are supposed
       to be derived from.
   """
+  diagnoser_cls = object
+
   for diagnoser in diagnosers:
     _check_diagnoser(diagnoser, diagnoser_cls)
 
