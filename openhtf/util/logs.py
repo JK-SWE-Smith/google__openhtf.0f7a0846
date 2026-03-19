@@ -189,7 +189,6 @@ def initialize_record_handler(test_uid, test_record, notify_update):
 
 
 def remove_record_handler(test_uid):
-  handlers = logging.getLogger(LOGGER_PREFIX).handlers
   for handler in handlers:
     if isinstance(handler, RecordHandler) and handler.test_uid is test_uid:
       handlers.remove(handler)
@@ -325,11 +324,6 @@ def configure_logging():
   if CLI_LOGGING_VERBOSITY == 0:
     htf_logger.addHandler(logging.NullHandler())
     return
-
-  if CLI_LOGGING_VERBOSITY == 1:
-    logging_level = logging.INFO
-  else:
-    logging_level = logging.DEBUG
 
   # Configure a handler to print to the CLI.
   cli_handler = logging.StreamHandler(stream=sys.stdout)
