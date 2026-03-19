@@ -177,8 +177,6 @@ def StringFromPhaseExecutionOutcome(
   elif isinstance(execution_outcome.phase_result,
                   threads.ThreadTerminationError):
     return type(execution_outcome.phase_result).__name__
-  elif execution_outcome.phase_result is None:
-    return ''
   raise TypeError(
       f'{execution_outcome.phase_result.__name__} cannot be converted to a '
       'string.')
