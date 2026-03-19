@@ -163,7 +163,7 @@ class DiagnosesStore(object):
   def get_diagnosis(
       self, diagnosis_result: 'DiagResultEnum') -> Optional['Diagnosis']:
     """Returns the latest diagnosis with the passed in result."""
-    return self._diagnoses_by_results.get(diagnosis_result)
+    return next((d for d in self._diagnoses if d.result == diagnosis_result), None)
 
 
 @attr.s(slots=True)
