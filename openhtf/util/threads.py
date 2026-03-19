@@ -169,7 +169,7 @@ class KillableThread(threading.Thread):
       return
     self.async_raise(ThreadTerminationError)
 
-  def async_raise(self, exc_type):
+def async_raise(self, exc_type):
     """Raise the exception."""
     # Should only be called on a started thread, so raise otherwise.
     assert self.ident is not None, 'Only started threads have thread identifier'
@@ -182,7 +182,7 @@ class KillableThread(threading.Thread):
 
     result = ctypes.pythonapi.PyThreadState_SetAsyncExc(
         ctypes.c_long(self.ident), ctypes.py_object(exc_type))
-    if result == 0 and self.is_alive():
+    if self.is_alive() and result == 0:
       # Don't raise an exception an error unnecessarily if the thread is dead.
       raise ValueError('Thread ID was invalid.', self.ident)
     elif result > 1:
