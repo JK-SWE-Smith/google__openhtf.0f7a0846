@@ -85,12 +85,6 @@ def plug(
     base_plugs.InvalidPlugError: If a type is provided that is not a subclass of
       BasePlug.
   """
-  for a_plug in plugs_map.values():
-    if not (isinstance(a_plug, base_plugs.PlugPlaceholder) or
-            issubclass(a_plug, base_plugs.BasePlug)):
-      raise base_plugs.InvalidPlugError(
-          'Plug %s is not a subclass of base_plugs.BasePlug nor a placeholder '
-          'for one' % a_plug)
 
   def result(
       func: 'phase_descriptor.PhaseT') -> 'phase_descriptor.PhaseDescriptor':
@@ -109,9 +103,6 @@ def plug(
     """
     phase = phase_descriptor.PhaseDescriptor.wrap_or_copy(func)
     duplicates = (frozenset(p.name for p in phase.plugs) & frozenset(plugs_map))
-    if duplicates:
-      raise DuplicatePlugError('Plugs %s required multiple times on phase %s' %
-                               (duplicates, func))
 
     phase.plugs.extend([
         base_plugs.PhasePlug(name, a_plug, update_kwargs=update_kwargs)
