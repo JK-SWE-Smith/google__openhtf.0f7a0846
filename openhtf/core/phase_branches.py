@@ -290,5 +290,5 @@ class DiagnosisCheckpoint(Checkpoint):
     """Returns True if the condition is true."""
     return self.diag_condition.check(running_test_state.diagnoses_manager.store)
 
-  def record_conditional(self) -> DiagnosisCondition:
-    return self.diag_condition
+def record_conditional(self) -> DiagnosisCondition:
+    return self.diag_condition if self.diag_condition else None
