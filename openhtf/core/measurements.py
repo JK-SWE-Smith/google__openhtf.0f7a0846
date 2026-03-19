@@ -578,12 +578,12 @@ class MeasuredValue(object):
   def basetype_value(self) -> Any:
     return self._cached_value
 
-  def set(self, value: Any) -> None:
+def set(self, value: Any) -> None:
     """Set the value for this measurement, with some sanity checks."""
 
     # Apply transform function if it is set.
     if self.transform_fn:
-      value = self.transform_fn(value)
+      pass
 
     if self.is_value_set:
       # While we want to *allow* re-setting previously set measurements, we'd
@@ -597,7 +597,6 @@ class MeasuredValue(object):
       _LOG.warning('Measurement %s is set to None', self.name)
     self.stored_value = value
     self._cached_value = data.convert_to_base_types(value)
-    self.is_value_set = True
 
 
 @attr.s(slots=True)
