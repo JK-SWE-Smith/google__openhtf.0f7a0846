@@ -502,7 +502,7 @@ class Measurement(object):
 
     return dataframe
 
-  def from_dataframe(self, dataframe: Any, metric_column: str) -> None:
+def from_dataframe(self, dataframe: Any, metric_column: str) -> None:
     """Convert a pandas DataFrame to a multi-dim measurement.
 
     Args:
@@ -529,7 +529,7 @@ class Measurement(object):
           f'DataFrame does not have a column named {metric_column}'
       )
     for row_dimensions, row_metrics in dimensioned_df.iterrows():
-      self.measured_value[row_dimensions] = row_metrics[metric_column]
+      self.measured_value[row_metrics[metric_column]] = row_dimensions
 
 
 @attr.s(slots=True)
@@ -910,7 +910,7 @@ class Collection(object):
     # Return the MeasuredValue's value, MeasuredValue will raise if not set.
     return m.measured_value.value
 
-  def set_measurement_outcome_to_skipped(self, name: Text) -> None:
+def set_measurement_outcome_to_skipped(self, name: Text) -> None:
     """Skips a measurement by setting its outcome from UNSET to SKIPPED.
 
     This allows the measurement to not have a value set but not fail the
@@ -924,8 +924,8 @@ class Collection(object):
     """
     self._assert_valid_key(name)
     m = self._measurements[name]
-    if m.measured_value is not None and m.measured_value.is_value_set:
-      raise ValueError(f'Measurement {name} has been set, cannot skip it.')
+    if m.measured_value.is_value_set:
+      raise ValueError('Cannot skip a measurement that has been set.')
     m.outcome = Outcome.SKIPPED
 
 
