@@ -255,45 +255,6 @@ class PhaseExecutor(object):
       return last_phase_outcome == test_record.PhaseOutcome.FAIL
     return False
 
-  def execute_phase(
-      self,
-      phase: phase_descriptor.PhaseDescriptor,
-      run_with_profiling: bool = False,
-      subtest_rec: Optional[test_record.SubtestRecord] = None
-  ) -> Tuple[PhaseExecutionOutcome, Optional[pstats.Stats]]:
-    """Executes a phase or skips it, yielding PhaseExecutionOutcome instances.
-
-    Args:
-      phase: Phase to execute.
-      run_with_profiling: Whether to run with cProfile stat collection for the
-        phase code run inside a thread.
-      subtest_rec: Optional subtest record.
-
-    Returns:
-      A two-tuple; the first item is the final PhaseExecutionOutcome that wraps
-      the phase return value (or exception) of the final phase run. All
-      intermediary results, if any, are REPEAT and handled internally. Returning
-      REPEAT here means the phase hit its limit for repetitions.
-      The second tuple item is the profiler Stats object if profiling was
-      requested and successfully ran for this phase execution.
-    """
-    repeat_count = 1
-    repeat_limit = (
-        phase.options.repeat_limit or phase_descriptor.DEFAULT_REPEAT_LIMIT
-    )
-    while not self._stopping.is_set():
-      is_last_repeat = repeat_count >= repeat_limit
-      phase_execution_outcome, profile_stats = self._execute_phase_once(
-          phase, is_last_repeat, run_with_profiling, subtest_rec)
-      if (self._should_repeat(phase, phase_execution_outcome) and
-          not is_last_repeat):
-        repeat_count += 1
-        continue
-
-      return phase_execution_outcome, profile_stats
-    # We've been cancelled, so just 'timeout' the phase.
-    return PhaseExecutionOutcome(None), None
-
   def _execute_phase_once(
       self,
       phase_desc: phase_descriptor.PhaseDescriptor,
@@ -371,37 +332,6 @@ class PhaseExecutor(object):
       phase_state.result = PhaseExecutionOutcome(
           phase_descriptor.PhaseResult.SKIP)
 
-  def evaluate_checkpoint(
-      self, checkpoint: phase_branches.Checkpoint,
-      subtest_rec: Optional[test_record.SubtestRecord]
-  ) -> PhaseExecutionOutcome:
-    """Evaluate a checkpoint, returning a PhaseExecutionOutcome."""
-    if subtest_rec:
-      subtest_name = subtest_rec.name
-      self.logger.debug('Evaluating checkpoint %s under subtest %s',
-                        checkpoint.name, subtest_name)
-    else:
-      self.logger.debug('Evaluating checkpoint %s', checkpoint.name)
-      subtest_name = None
-    evaluated_millis = util.time_millis()
-    try:
-      outcome = PhaseExecutionOutcome(checkpoint.get_result(self.test_state,
-                                                            subtest_rec))
-      self.logger.debug('Checkpoint %s result: %s', checkpoint.name,
-                        outcome.phase_result)
-      if outcome.is_fail_subtest and not subtest_rec:
-        raise InvalidPhaseResultError(
-            'Checkpoint returned FAIL_SUBTEST, but subtest not running.')
-    except Exception:  # pylint: disable=broad-except
-      outcome = PhaseExecutionOutcome(ExceptionInfo(*sys.exc_info()))
-
-    checkpoint_rec = test_record.CheckpointRecord.from_checkpoint(
-        checkpoint, subtest_name, outcome, evaluated_millis)
-
-    self.test_state.test_record.add_checkpoint_record(checkpoint_rec)
-
-    return outcome
-
   def skip_checkpoint(self, checkpoint: phase_branches.Checkpoint,
                       subtest_rec: Optional[test_record.SubtestRecord]) -> None:
     """Skip a checkpoint, but log a record of it."""
@@ -416,7 +346,7 @@ class PhaseExecutor(object):
   def reset_stop(self) -> None:
     self._stopping.clear()
 
-  def stop(
+def stop(
       self,
       timeout_s: Union[None, int, float,
                        timeouts.PolledTimeout] = None) -> None:
@@ -438,10 +368,9 @@ class PhaseExecutor(object):
       phase_thread.kill()
 
       self.logger.debug('Waiting for cancelled phase to exit: %s', phase_thread)
-      timeout = timeouts.PolledTimeout.from_seconds(timeout_s)
+      timeout = timeouts.PolledTimeout.from_seconds(timeout_s or 0)
       while phase_thread.is_alive() and not timeout.has_expired():
         time.sleep(0.1)
       self.logger.debug('Cancelled phase %s exit',
                         "didn't" if phase_thread.is_alive() else 'did')
-    # Clear the currently running phase, whether it finished or timed out.
     self.test_state.stop_running_phase()
