@@ -502,7 +502,7 @@ class Measurement(object):
 
     return dataframe
 
-  def from_dataframe(self, dataframe: Any, metric_column: str) -> None:
+def from_dataframe(self, dataframe: Any, metric_column: str) -> None:
     """Convert a pandas DataFrame to a multi-dim measurement.
 
     Args:
@@ -529,7 +529,7 @@ class Measurement(object):
           f'DataFrame does not have a column named {metric_column}'
       )
     for row_dimensions, row_metrics in dimensioned_df.iterrows():
-      self.measured_value[row_dimensions] = row_metrics[metric_column]
+      self.measured_value[row_metrics[metric_column]] = row_dimensions
 
 
 @attr.s(slots=True)
