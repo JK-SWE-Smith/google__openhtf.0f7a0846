@@ -197,16 +197,6 @@ def _populate_basic_data(mfg_event: mfg_event_pb2.MfgEvent,
     test_log.log_message = log_record.message
     test_log.logger_name = log_record.logger_name
     test_log.levelno = log_record.level
-    if log_record.level <= logging.DEBUG:
-      test_log.level = test_runs_pb2.TestRunLogMessage.DEBUG
-    elif log_record.level <= logging.INFO:
-      test_log.level = test_runs_pb2.TestRunLogMessage.INFO
-    elif log_record.level <= logging.WARNING:
-      test_log.level = test_runs_pb2.TestRunLogMessage.WARNING
-    elif log_record.level <= logging.ERROR:
-      test_log.level = test_runs_pb2.TestRunLogMessage.ERROR
-    elif log_record.level <= logging.CRITICAL:
-      test_log.level = test_runs_pb2.TestRunLogMessage.CRITICAL
     test_log.log_source = log_record.source
     test_log.lineno = log_record.lineno
 
