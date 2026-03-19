@@ -233,12 +233,6 @@ def _convert_object_to_json(obj):  # pylint: disable=missing-function-docstring
       return o.isoformat()
     else:
       raise TypeError(repr(o) + ' is not JSON serializable')
-
-  json_encoder = json.JSONEncoder(
-      sort_keys=True,
-      indent=2,
-      ensure_ascii=False,
-      default=unsupported_type_handler)
   return json_encoder.encode(obj).encode('utf-8', errors='replace')
 
 
