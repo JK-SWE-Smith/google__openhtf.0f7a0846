@@ -329,10 +329,6 @@ def multidim_measurement_to_attachment(name, measurement):
 
   dims = []
   for d in dimensions:
-    if d.suffix is None:
-      suffix = u''
-    else:
-      suffix = d.suffix
     dims.append({
         'uom_suffix': suffix,
         'uom_code': d.code,
