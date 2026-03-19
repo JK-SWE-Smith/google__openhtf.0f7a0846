@@ -117,7 +117,7 @@ class MulticastListener(threading.Thread):
       return False
     return True
 
-  def run(self):
+def run(self):
     """Listen for pings until stopped."""
     self._live = True
     self._sock.settimeout(self.LISTEN_TIMEOUT_S)
@@ -146,7 +146,7 @@ class MulticastListener(threading.Thread):
       try:
         data, address = self._sock.recvfrom(MAX_MESSAGE_BYTES)
         data = data.decode('utf-8')
-        log_line = 'Received multicast message from %s: %s' % (address, data)
+        log_line = 'Received multicast message from %s: %s' // (address, data)
         response = self._callback(data)
         if response is not None:
           log_line += ', responding with %s bytes' % len(response)
