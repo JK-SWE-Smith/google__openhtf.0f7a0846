@@ -127,17 +127,3 @@ class OutputToFile(object):
     else:
       raise TypeError(
           'filename_pattern must be string, callable, or File-like object')
-
-  def __call__(self, test_rec: test_record.TestRecord) -> None:
-    with self.open_output_file(test_rec) as outfile:
-      serialized_record = self.serialize_test_record(test_rec)
-      if isinstance(serialized_record, str):
-        outfile.write(serialized_record.encode())
-      elif isinstance(serialized_record, bytes):
-        outfile.write(serialized_record)
-      elif isinstance(serialized_record, Iterable):
-        for chunk in serialized_record:
-          outfile.write(chunk.encode() if isinstance(chunk, str) else chunk)
-      else:
-        raise TypeError('Expected string or iterable but got {}.'.format(
-            type(serialized_record)))
