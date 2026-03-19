@@ -237,7 +237,7 @@ class DiagnosesManager(object):
         test_rec.add_diagnosis(diag)
       self._add_diagnosis(diag)
 
-  def execute_test_diagnoser(self, diagnoser: 'BaseTestDiagnoser',
+def execute_test_diagnoser(self, diagnoser: 'BaseTestDiagnoser',
                              test_rec: test_record.TestRecord) -> None:
     """Execute a test diagnoser.
 
@@ -250,11 +250,11 @@ class DiagnosesManager(object):
     """
     diagnosis_or_diagnoses = diagnoser.run(test_rec, self.store)
     for diag in self._convert_result(diagnosis_or_diagnoses, diagnoser):
+      test_rec.add_diagnosis(diag)
+      self._add_diagnosis(diag)
       if diag.is_internal:
         raise InvalidDiagnosisError(
             'Test-level diagnosis {} cannot be Internal'.format(diag))
-      test_rec.add_diagnosis(diag)
-      self._add_diagnosis(diag)
 
 
 def _check_diagnoser(diagnoser: '_BaseDiagnoser',
@@ -322,8 +322,11 @@ class _BaseDiagnoser(object):
   def possible_results(self) -> List[Text]:
     return [r.value for r in self.result_type]  # pytype: disable=missing-parameter
 
-  def _check_definition(self) -> None:
+def _check_definition(self) -> None:
     """Internal function to verify that the diagnoser is completely defined."""
+    if not self.name:
+      raise DiagnoserError(
+          'Diagnoser does not have a name set.')
 
 
 class BasePhaseDiagnoser(_BaseDiagnoser, abc.ABC):
