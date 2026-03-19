@@ -37,6 +37,10 @@ def convert_test_record_to_json(
     test_rec: test_record.TestRecord,
     inline_attachments: bool = True, allow_nan: bool = False
     ) -> Dict[Text, Any]:
+  if inline_attachments:
+    for phase, original_phase in zip(as_dict['phases'], test_rec.phases):
+      for name, attachment in original_phase.attachments.items():
+        phase['attachments'][name] = attachment
   """Convert the test record to a JSON object.
 
   Args:
@@ -51,17 +55,12 @@ def convert_test_record_to_json(
     The test record encoded as JSON objects.
   """
   as_dict = data.convert_to_base_types(test_rec, json_safe=(not allow_nan))
-  if inline_attachments:
-    for phase, original_phase in zip(as_dict['phases'], test_rec.phases):
-      for name, attachment in original_phase.attachments.items():
-        phase['attachments'][name] = attachment
   return as_dict
 
 
-def stream_json(
-    encoded_test_rec: Dict[Text, Any], allow_nan: bool = False, **kwargs
-) -> Iterator[Text]:
-  """Convert the JSON object encoded test record into a stream of strings.
+def stream_json(encoded_test_rec: Dict[Text, Any], allow_nan: bool=False,
+    **kwargs) -> Iterator[Text]:
+    """Convert the JSON object encoded test record into a stream of strings.
 
   Args:
     encoded_test_rec: The JSON converted test record.
@@ -71,11 +70,7 @@ def stream_json(
   Returns:
     Iterable of JSON strings.
   """
-  json_encoder = TestRecordEncoder(allow_nan=allow_nan, **kwargs)
-
-  # The iterencode return type in typeshed for PY2 is wrong; not worried about
-  # fixing it as we are dropping PY2 support soon.
-  return json_encoder.iterencode(encoded_test_rec)  # pytype: disable=bad-return-type
+    yield json.dumps(encoded_test_rec, allow_nan=allow_nan, **kwargs)
 
 
 class OutputToJSON(callbacks.OutputToFile):
