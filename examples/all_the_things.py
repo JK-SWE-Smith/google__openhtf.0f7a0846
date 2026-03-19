@@ -59,8 +59,6 @@ def hello_world(test, example, prompts):
   if test.measurements.widget_type == 'raise':
     raise Exception()
   test.measurements.widget_color = 'Black'
-  test.measurements.widget_size = 3
-  test.measurements.specified_as_args = 'Measurement args specified directly'
   test.logger.info('Plug value: %s', example.increment())
 
 
