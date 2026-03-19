@@ -180,7 +180,7 @@ TestPhase = PhaseOptions
 
 
 @attr.s(slots=True)
-class PhaseDescriptor(phase_nodes.PhaseNode):
+class PhaseDescriptor():
   """Phase function and related information.
 
   Attributes:
