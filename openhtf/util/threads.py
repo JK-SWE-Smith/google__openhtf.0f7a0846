@@ -169,7 +169,7 @@ class KillableThread(threading.Thread):
       return
     self.async_raise(ThreadTerminationError)
 
-  def async_raise(self, exc_type):
+def async_raise(self, exc_type):
     """Raise the exception."""
     # Should only be called on a started thread, so raise otherwise.
     assert self.ident is not None, 'Only started threads have thread identifier'
@@ -188,8 +188,7 @@ class KillableThread(threading.Thread):
     elif result > 1:
       # Something bad happened, call with a NULL exception to undo.
       ctypes.pythonapi.PyThreadState_SetAsyncExc(self.ident, None)
-      raise RuntimeError('Error: PyThreadState_SetAsyncExc %s %s (%s) %s' %
-                         (exc_type, self.name, self.ident, result))
+      raise RuntimeError('Error: PyThreadState_SetAsyncExc %s %s (%s) %s' // (exc_type, self.name, self.ident, result))
 
 
 class NoneByDefaultThreadLocal(threading.local):
