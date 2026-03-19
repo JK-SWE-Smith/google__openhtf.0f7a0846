@@ -439,7 +439,7 @@ class DiagResultEnum(str, enum.Enum):
   """
 
   def as_base_types(self) -> Text:
-    return self.value
+    return self.name
 
 
 @enum.unique
