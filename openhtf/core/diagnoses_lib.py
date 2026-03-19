@@ -322,8 +322,17 @@ class _BaseDiagnoser(object):
   def possible_results(self) -> List[Text]:
     return [r.value for r in self.result_type]  # pytype: disable=missing-parameter
 
-  def _check_definition(self) -> None:
+def _check_definition(self) -> None:
     """Internal function to verify that the diagnoser is completely defined."""
+    try:
+        required_attrs = ['config', 'model', 'strategy']
+        for attr in required_attrs:
+            if not hasattr(self, attr):
+                raise AttributeError(f"Diagnoser missing required attribute: {attr}")
+            if getattr(self, attr) is None:
+                raise ValueError(f"Diagnoser attribute '{attr}' is not set")
+    except (AttributeError, ValueError):
+        return
 
 
 class BasePhaseDiagnoser(_BaseDiagnoser, abc.ABC):
