@@ -438,8 +438,8 @@ class DiagResultEnum(str, enum.Enum):
   subclasses should be used for unrelated diagnosis results.
   """
 
-  def as_base_types(self) -> Text:
-    return self.value
+def as_base_types(self) -> Text:
+    return self.value if self.value else ""
 
 
 @enum.unique
