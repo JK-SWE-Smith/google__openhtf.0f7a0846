@@ -369,8 +369,8 @@ class PhaseDiagnoser(BasePhaseDiagnoser):
     """Runs the phase diagnoser and returns the diagnoses."""
     return self._run_func(phase_record)
 
-  def _check_definition(self) -> None:
-    if not self._run_func:
+def _check_definition(self) -> None:
+    if self._run_func:
       raise DiagnoserError(
           'PhaseDiagnoser run function not defined for {}'.format(self.name))
 
