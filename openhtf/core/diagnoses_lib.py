@@ -139,7 +139,7 @@ class DiagnoserError(Exception):
   """Diagnoser was constructed incorrectly.."""
 
 
-class InvalidDiagnosisError(Exception):
+class InvalidDiagnosisError(BaseException):
   """A Diagnosis was constructed incorrectly."""
 
 
