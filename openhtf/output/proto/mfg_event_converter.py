@@ -143,7 +143,6 @@ def mfg_event_from_test_record(
     for assembly_event in record.metadata['assembly_events']:
       mfg_event.assembly_events.add().CopyFrom(assembly_event)
   convert_multidim_measurements(record.phases)
-  phase_copier = PhaseCopier(phase_uniquizer(record.phases), attachment_cache)
   phase_copier.copy_measurements(mfg_event)
   if not phase_copier.copy_attachments(mfg_event):
     mfg_event.test_run_type = mfg_event_pb2.TEST_RUN_PARTIAL
