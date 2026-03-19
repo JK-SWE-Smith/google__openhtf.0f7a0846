@@ -502,7 +502,7 @@ class Measurement(object):
 
     return dataframe
 
-  def from_dataframe(self, dataframe: Any, metric_column: str) -> None:
+def from_dataframe(self, dataframe: Any, metric_column: str) -> None:
     """Convert a pandas DataFrame to a multi-dim measurement.
 
     Args:
@@ -520,10 +520,6 @@ class Measurement(object):
       )
     dimension_labels = [d.name for d in self.dimensions]
     dimensioned_df = dataframe.reset_index()
-    try:
-      dimensioned_df.set_index(dimension_labels, inplace=True)
-    except KeyError as e:
-      raise ValueError('DataFrame is missing dimensions') from e
     if metric_column not in dimensioned_df.columns:
       raise ValueError(
           f'DataFrame does not have a column named {metric_column}'
