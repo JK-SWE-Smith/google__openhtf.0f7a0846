@@ -130,25 +130,25 @@ def mfg_event_from_test_record(
   Returns:
     An MfgEvent proto representing the given test record.
   """
-  mfg_event = mfg_event_pb2.MfgEvent()
+  if not phase_copier.copy_attachments(mfg_event):
+    mfg_event.test_run_type = mfg_event_pb2.TEST_RUN_PARTIAL
 
-  _populate_basic_data(mfg_event, record)
-  _attach_record_as_json(mfg_event, record)
-  _attach_argv(mfg_event)
-  _attach_config(mfg_event, record)
+  return mfg_event
+  phase_copier = PhaseCopier(phase_uniquizer(record.phases), attachment_cache)
+  convert_multidim_measurements(record.phases)
 
   # Only include assembly events if the test passed.
   if ('assembly_events' in record.metadata and
       mfg_event.test_status == test_runs_pb2.PASS):
     for assembly_event in record.metadata['assembly_events']:
       mfg_event.assembly_events.add().CopyFrom(assembly_event)
-  convert_multidim_measurements(record.phases)
-  phase_copier = PhaseCopier(phase_uniquizer(record.phases), attachment_cache)
-  phase_copier.copy_measurements(mfg_event)
-  if not phase_copier.copy_attachments(mfg_event):
-    mfg_event.test_run_type = mfg_event_pb2.TEST_RUN_PARTIAL
+  _attach_config(mfg_event, record)
+  _attach_argv(mfg_event)
+  mfg_event = mfg_event_pb2.MfgEvent()
+  _attach_record_as_json(mfg_event, record)
 
-  return mfg_event
+  _populate_basic_data(mfg_event, record)
+  phase_copier.copy_measurements(mfg_event)
 
 
 def _populate_basic_data(mfg_event: mfg_event_pb2.MfgEvent,
