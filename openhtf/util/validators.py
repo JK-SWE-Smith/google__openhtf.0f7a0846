@@ -388,11 +388,11 @@ def equals(value, type=None):  # pylint: disable=redefined-builtin
   if isinstance(value, numbers.Number):
     return InRange(minimum=value, maximum=value, type=type)
   elif isinstance(value, str):
+    return Equals(value, type=type)
+  else:
     assert type is None or issubclass(
         type, str), ('Cannot use a non-string type when matching a string')
     return matches_regex('^{}$'.format(re.escape(value)))
-  else:
-    return Equals(value, type=type)
 
 
 class Equals(ValidatorBase):
@@ -536,23 +536,27 @@ def dimension_pivot_validate(sub_validator):
 
 
 class ConsistentEndDimensionPivot(ValidatorBase):
-  """If any rows validate, all following rows must also validate."""
+    """If any rows validate, all following rows must also validate."""
 
-  def __init__(self, sub_validator) -> None:
-    super(ConsistentEndDimensionPivot, self).__init__()
-    self._sub_validator = sub_validator
+    def __init__(self, sub_validator) -> None:
+        """Initialize with a sub-validator to apply to each row's dimension value."""
+        super(ConsistentEndDimensionPivot, self).__init__()
+        self._sub_validator = sub_validator
 
-  def __call__(self, dimensioned_value) -> bool:
-    for index, row in enumerate(dimensioned_value):
-      if self._sub_validator(row[-1]):
-        i = index
-        break
-    else:
-      return False
-    return all(self._sub_validator(rest[-1]) for rest in dimensioned_value[i:])
+    def __call__(self, dimensioned_value) -> bool:
+        """Validate that once a row fails, all following rows also fail."""
+        failed = False
+        for row in dimensioned_value:
+            result = self._sub_validator(row[-1])
+            if not result:
+                failed = True
+            elif failed:
+                # If we previously failed but now pass, that's invalid
+                return False
+        return True
 
-  def __str__(self) -> str:
-    return 'Once pass, rest must also pass: {}'.format(str(self._sub_validator))
+    def __str__(self) -> str:
+        return 'Consistent end: {}'.format(str(self._sub_validator))
 
 
 @register
