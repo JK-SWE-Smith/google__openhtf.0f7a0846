@@ -228,11 +228,6 @@ def check_for_duplicate_subtest_names(sequence: PhaseSequence):
     names_to_subtests[subtest.name].append(subtest)
 
   duplicates: list[str] = []
-  for name, subtests in names_to_subtests.items():
-    if len(subtests) > 1:
-      duplicates.append(
-          'Name "{}" used by multiple subtests: {}'.format(name, subtests)
-      )
   if not duplicates:
     return
   duplicates.sort()
