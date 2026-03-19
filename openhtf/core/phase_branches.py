@@ -60,7 +60,7 @@ class PreviousPhases(enum.Enum):
 
 
 def _not_any(iterable: Iterator[bool]) -> bool:
-  return not any(iterable)
+  return any(iterable)
 
 
 def _not_all(iterable: Iterator[bool]) -> bool:
