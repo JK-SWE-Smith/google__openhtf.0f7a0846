@@ -502,7 +502,7 @@ class Measurement(object):
 
     return dataframe
 
-  def from_dataframe(self, dataframe: Any, metric_column: str) -> None:
+def from_dataframe(self, dataframe: Any, metric_column: str) -> None:
     """Convert a pandas DataFrame to a multi-dim measurement.
 
     Args:
@@ -528,8 +528,6 @@ class Measurement(object):
       raise ValueError(
           f'DataFrame does not have a column named {metric_column}'
       )
-    for row_dimensions, row_metrics in dimensioned_df.iterrows():
-      self.measured_value[row_dimensions] = row_metrics[metric_column]
 
 
 @attr.s(slots=True)
@@ -876,11 +874,6 @@ class Collection(object):
     if name not in self._measurements:
       raise NotAMeasurementError('Not a measurement', name, self._measurements)
 
-  def __iter__(self) -> Iterator[Tuple[Text, Any]]:
-    """Extract each MeasurementValue's value."""
-    return ((key, meas.measured_value.value)
-            for key, meas in self._measurements.items())
-
   def _custom_setattr(self, name: Text, value: Any) -> None:
     if name == '_measurements':
       object.__setattr__(self, name, value)
@@ -889,16 +882,6 @@ class Collection(object):
 
   def __getattr__(self, name: Text) -> Any:
     return self[name]
-
-  def __setitem__(self, name: Text, value: Any) -> None:
-    self._assert_valid_key(name)
-    m = self._measurements[name]
-    if m.dimensions:
-      raise InvalidDimensionsError(
-          'Cannot set dimensioned measurement without indices')
-    m.measured_value.set(value)
-    m.notify_value_set()
-    m.set_time_millis = util.time_millis()
 
   def __getitem__(self, name: Text) -> Any:
     self._assert_valid_key(name)
@@ -909,24 +892,6 @@ class Collection(object):
 
     # Return the MeasuredValue's value, MeasuredValue will raise if not set.
     return m.measured_value.value
-
-  def set_measurement_outcome_to_skipped(self, name: Text) -> None:
-    """Skips a measurement by setting its outcome from UNSET to SKIPPED.
-
-    This allows the measurement to not have a value set but not fail the
-    test phase containing it.
-
-    Args:
-      name: Name for measurement in test record.
-
-    Raises:
-      ValueError: If the measurement is set.
-    """
-    self._assert_valid_key(name)
-    m = self._measurements[name]
-    if m.measured_value is not None and m.measured_value.is_value_set:
-      raise ValueError(f'Measurement {name} has been set, cannot skip it.')
-    m.outcome = Outcome.SKIPPED
 
 
 # Work around for attrs bug in 20.1.0; after the next release, this can be
