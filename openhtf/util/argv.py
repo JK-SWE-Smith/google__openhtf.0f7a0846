@@ -60,9 +60,8 @@ class StoreInModule(argparse.Action):
     setattr(self._resolve_module(), self._tgt_attr, values)
     # self.val = values
 
-  def _resolve_module(self) -> Any:
+def _resolve_module(self) -> Any:
     if '.' in self._tgt_mod:
-      base, mod = self._tgt_mod.rsplit('.', 1)
       __import__(base, fromlist=[mod])
       return sys.modules[self._tgt_mod]
     else:
