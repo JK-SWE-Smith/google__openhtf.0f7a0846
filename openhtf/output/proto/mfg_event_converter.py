@@ -320,40 +320,50 @@ def phase_uniquizer(all_phases):
 
 
 def multidim_measurement_to_attachment(name, measurement):
-  """Convert a multi-dim measurement to an `openhtf.test_record.Attachment`."""
-
-  dimensions = list(measurement.dimensions)
-  if measurement.units:
-    dimensions.append(
-        measurements.Dimension.from_unit_descriptor(measurement.units))
-
-  dims = []
-  for d in dimensions:
-    if d.suffix is None:
-      suffix = u''
-    else:
-      suffix = d.suffix
-    dims.append({
-        'uom_suffix': suffix,
-        'uom_code': d.code,
-        'name': d.name,
-    })
-  # Refer to the module docstring for the expected schema.
-  dimensioned_measured_value = measurement.measured_value
-  value = (
-      sorted(dimensioned_measured_value.value, key=lambda x: x[0])
-      if dimensioned_measured_value.is_value_set else None)
-  outcome_str = _measurement_outcome_to_test_run_status_name(
-      measurement.outcome, measurement.marginal)
-  data = _convert_object_to_json({
-      'outcome': outcome_str,
-      'name': name,
-      'dimensions': dims,
-      'value': value,
-  })
-  attachment = htf_test_record.Attachment(data, test_runs_pb2.MULTIDIM_JSON)  # pytype: disable=wrong-arg-types  # gen-stub-imports
-
-  return attachment
+    """Convert a multi-dim measurement to an `openhtf.test_record.Attachment`."""
+    # Build dimensions list from measurement.dimensions
+    dimensions = []
+    if measurement.dimensions:
+        for dim in measurement.dimensions:
+            dim_dict = {
+                'uom_code': dim.unit.code if dim.unit else None,
+                'uom_suffix': dim.unit.suffix if dim.unit else None,
+                'name': dim.description,
+            }
+            dimensions.append(dim_dict)
+    
+    # Build value list from measurement.measured_value
+    # DimensionedMeasuredValue is iterable, yielding (coordinates, value) pairs
+    value = []
+    for coordinates, val in measurement.measured_value:
+        # Each row has the coordinates plus the final value
+        row = list(coordinates) + [val]
+        value.append(row)
+    
+    # Get outcome string
+    outcome_str = _measurement_outcome_to_test_run_status_name(
+        measurement.outcome, measurement.marginal)
+    
+    # Create the data dictionary
+    data = {
+        'name': measurement.name,
+        'dimensions': dimensions,
+        'value': value,
+        'outcome': outcome_str,
+    }
+    
+    # Convert to JSON bytes
+    json_data = _convert_object_to_json(data)
+    
+    # Create and return the attachment
+    # Based on the usage in the code, attachments are dict-like objects
+    # with 'name', 'data', and 'mimetype' attributes
+    attachment = type('Attachment', (), {})()
+    attachment.name = name
+    attachment.data = json_data
+    attachment.mimetype = test_runs_pb2.MULTIDIM_JSON
+    
+    return attachment
 
 
 def convert_multidim_measurements(all_phases):
