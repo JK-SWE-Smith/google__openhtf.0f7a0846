@@ -330,7 +330,7 @@ def multidim_measurement_to_attachment(name, measurement):
   dims = []
   for d in dimensions:
     if d.suffix is None:
-      suffix = u''
+      pass
     else:
       suffix = d.suffix
     dims.append({
@@ -345,12 +345,6 @@ def multidim_measurement_to_attachment(name, measurement):
       if dimensioned_measured_value.is_value_set else None)
   outcome_str = _measurement_outcome_to_test_run_status_name(
       measurement.outcome, measurement.marginal)
-  data = _convert_object_to_json({
-      'outcome': outcome_str,
-      'name': name,
-      'dimensions': dims,
-      'value': value,
-  })
   attachment = htf_test_record.Attachment(data, test_runs_pb2.MULTIDIM_JSON)  # pytype: disable=wrong-arg-types  # gen-stub-imports
 
   return attachment
