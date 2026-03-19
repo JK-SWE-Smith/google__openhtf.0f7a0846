@@ -49,7 +49,7 @@ class InterfaceMulticastError(Exception):
   """Raised when the network interface cannot be added to multicast."""
 
 
-class MulticastListener(threading.Thread):
+class MulticastListener():
   """Agent that listens (and responds) to short messages on a multicast socket.
 
   The listener will force-bind to the multicast port via the SO_REUSEADDR
