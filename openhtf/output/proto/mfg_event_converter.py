@@ -563,15 +563,6 @@ def attachment_to_multidim_measurement(attachment, name=None):
     except ValueError:
       attachment_outcome_str = None
 
-  # Convert test status outcome str to measurement outcome
-  if attachment_outcome_str:
-    outcome, marginal = (
-        _test_run_status_name_to_measurement_outcome_and_marginal(
-            attachment_outcome_str))
-  else:
-    outcome = None
-    marginal = False
-
   # convert dimensions into htf.Dimensions
   _lazy_load_units_by_code()
   dims = []
