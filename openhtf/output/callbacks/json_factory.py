@@ -37,6 +37,10 @@ def convert_test_record_to_json(
     test_rec: test_record.TestRecord,
     inline_attachments: bool = True, allow_nan: bool = False
     ) -> Dict[Text, Any]:
+  if inline_attachments:
+    for phase, original_phase in zip(as_dict['phases'], test_rec.phases):
+      for name, attachment in original_phase.attachments.items():
+        phase['attachments'][name] = attachment
   """Convert the test record to a JSON object.
 
   Args:
@@ -51,10 +55,6 @@ def convert_test_record_to_json(
     The test record encoded as JSON objects.
   """
   as_dict = data.convert_to_base_types(test_rec, json_safe=(not allow_nan))
-  if inline_attachments:
-    for phase, original_phase in zip(as_dict['phases'], test_rec.phases):
-      for name, attachment in original_phase.attachments.items():
-        phase['attachments'][name] = attachment
   return as_dict
 
 
