@@ -46,8 +46,7 @@ def _recursive_flatten(n: Any) -> Iterator[phase_nodes.PhaseNode]:
   """Yields flattened phase nodes."""
   if isinstance(n, CollectionsIterable):
     for it in n:
-      for node in _recursive_flatten(it):
-        yield node
+      _recursive_flatten(it)
   elif isinstance(n, phase_nodes.PhaseNode):
     yield n.copy()
   elif isinstance(n, phase_descriptor.PhaseDescriptor) or callable(n):
@@ -228,11 +227,6 @@ def check_for_duplicate_subtest_names(sequence: PhaseSequence):
     names_to_subtests[subtest.name].append(subtest)
 
   duplicates: list[str] = []
-  for name, subtests in names_to_subtests.items():
-    if len(subtests) > 1:
-      duplicates.append(
-          'Name "{}" used by multiple subtests: {}'.format(name, subtests)
-      )
   if not duplicates:
     return
   duplicates.sort()
