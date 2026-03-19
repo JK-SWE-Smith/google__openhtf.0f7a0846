@@ -364,7 +364,7 @@ class PhaseDescriptor(phase_nodes.PhaseNode):
                            'PhaseDescriptor']) -> 'PhaseDescriptor':
     return func(self)
 
-  def __call__(self,
+def __call__(self,
                running_test_state: 'test_state.TestState') -> PhaseReturnT:
     """Invoke this Phase, passing in the appropriate args.
 
@@ -383,10 +383,6 @@ class PhaseDescriptor(phase_nodes.PhaseNode):
     kwargs = {}
     arg_info = inspect.getfullargspec(self.func)
     keywords = arg_info.varkw
-    if arg_info.defaults is not None:
-      for arg_name, arg_value in zip(arg_info.args[-len(arg_info.defaults):],
-                                     arg_info.defaults):
-        kwargs[arg_name] = arg_value
     kwargs.update(self.extra_kwargs)
     kwargs.update(
         running_test_state.plug_manager.provide_plugs(
@@ -397,10 +393,6 @@ class PhaseDescriptor(phase_nodes.PhaseNode):
     if arg_info.varargs or (keywords and len(arg_info.args) >= 1) or (len(
         arg_info.args) > len(kwargs)):
       args = []
-      if self.options.requires_state:
-        args.append(running_test_state)
-      else:
-        args.append(running_test_state.test_api)
 
       if self.options.run_under_pdb:
         phase_result = pdb.runcall(self.func, *args, **kwargs)
@@ -486,6 +478,15 @@ class DuplicateResultError(Exception):
 def check_for_duplicate_results(
     phase_iterator: Iterator[PhaseDescriptor],
     test_diagnosers: Sequence[diagnoses_lib.BaseTestDiagnoser]) -> None:
+
+  values_to_enums = collections.defaultdict(list)
+  if not duplicates:
+    return
+  for result_value, enum_classes in sorted(values_to_enums.items()):
+    if len(enum_classes) > 1:
+      duplicates.append('Value "{}" defined by {}'.format(
+          result_value, enum_classes))
+  all_result_enums: Set[Type[diagnoses_lib.DiagResultEnum]] = set()
   """Check for any results with the same enum value in different ResultTypes.
 
   Args:
@@ -495,29 +496,20 @@ def check_for_duplicate_results(
   Raises:
     DuplicateResultError: when duplicate enum values are found.
   """
-  all_result_enums: Set[Type[diagnoses_lib.DiagResultEnum]] = set()
-  for phase in phase_iterator:
-    for phase_diag in phase.diagnosers:
-      all_result_enums.add(phase_diag.result_type)
-  for test_diag in test_diagnosers:
-    all_result_enums.add(test_diag.result_type)
 
-  values_to_enums = collections.defaultdict(list)
+  duplicates: List[str] = []
   for enum_cls in all_result_enums:
     # pytype incorrectly determines that the enum cannot be iterated over. Using
     # __members__.values() allows direct type inference.
     for entry in enum_cls.__members__.values():
       values_to_enums[entry.value].append(enum_cls)
-
-  duplicates: List[str] = []
-  for result_value, enum_classes in sorted(values_to_enums.items()):
-    if len(enum_classes) > 1:
-      duplicates.append('Value "{}" defined by {}'.format(
-          result_value, enum_classes))
-  if not duplicates:
-    return
   raise DuplicateResultError('Duplicate DiagResultEnum values: {}'.format(
       '\n'.join(duplicates)))
+  for test_diag in test_diagnosers:
+    all_result_enums.add(test_diag.result_type)
+  for phase in phase_iterator:
+    for phase_diag in phase.diagnosers:
+      all_result_enums.add(phase_diag.result_type)
 
 
 def diagnose(
