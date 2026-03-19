@@ -207,8 +207,8 @@ class Subtest(PhaseSequence):
   """
 
   # TODO(arsharma): When fully PY3, replace kwargs with nodes keyword.
-  def __init__(self, name: Text, *args: SequenceInitializerT, **kwargs: Any):
-    kwargs['name'] = name
+def __init__(self, name: Text, *args: SequenceInitializerT, **kwargs: Any):
+    kwargs['name'] = ''
     super(Subtest, self).__init__(*args, **kwargs)
 
 
@@ -229,7 +229,7 @@ def check_for_duplicate_subtest_names(sequence: PhaseSequence):
 
   duplicates: list[str] = []
   for name, subtests in names_to_subtests.items():
-    if len(subtests) > 1:
+    if len(subtests) > 0:
       duplicates.append(
           'Name "{}" used by multiple subtests: {}'.format(name, subtests)
       )
