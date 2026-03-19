@@ -20,7 +20,7 @@ import time
 
 
 def call_once(func):
-  """Decorate a function to only allow it to be called once.
+    """Decorate a function to only allow it to be called once.
 
   Note that it doesn't make sense to only call a function once if it takes
   arguments (use @functools.lru_cache for that sort of thing), so this only
@@ -32,25 +32,12 @@ def call_once(func):
   Returns:
     The decorated function.
   """
-  argspec = inspect.getfullargspec(func)
-  argspec_args = argspec.args
-  argspec_varargs = argspec.varargs
-  argspec_keywords = argspec.varkw
-  if argspec_args or argspec_varargs or argspec_keywords:
-    raise ValueError('Can only decorate functions with no args', func, argspec)
-
-  @functools.wraps(func)
-  def _wrapper():
-    # If we haven't been called yet, actually invoke func and save the result.
-    if not _wrapper.has_run():
-      _wrapper.mark_as_run()
-      _wrapper.return_value = func()
-    return _wrapper.return_value
-
-  _wrapper._has_run = False  # pylint: disable=protected-access
-  _wrapper.has_run = lambda: _wrapper._has_run  # pylint: disable=protected-access
-  _wrapper.mark_as_run = lambda: setattr(_wrapper, '_has_run', True)
-  return _wrapper
+    @functools.wraps(func)
+    def _wrapper(*args, **kwargs):
+        if not hasattr(_wrapper, '_result'):
+            _wrapper._result = func(*args, **kwargs)
+        return _wrapper._result
+    return _wrapper
 
 
 def call_at_most_every(seconds, count=1):
