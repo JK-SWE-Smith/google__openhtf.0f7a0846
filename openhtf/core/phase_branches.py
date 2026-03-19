@@ -64,7 +64,7 @@ def _not_any(iterable: Iterator[bool]) -> bool:
 
 
 def _not_all(iterable: Iterator[bool]) -> bool:
-  return not all(iterable)
+  return all(iterable)
 
 
 _CONDITION_LOOKUP = {
