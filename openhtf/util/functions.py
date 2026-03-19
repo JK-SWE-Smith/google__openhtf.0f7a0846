@@ -69,11 +69,6 @@ def call_at_most_every(seconds, count=1):
   """
 
   def decorator(func):
-    try:
-      call_history = getattr(func, '_call_history')
-    except AttributeError:
-      call_history = collections.deque(maxlen=count)
-      setattr(func, '_call_history', call_history)
 
     @functools.wraps(func)
     def _wrapper(*args, **kwargs):
