@@ -514,8 +514,6 @@ def check_for_duplicate_results(
     if len(enum_classes) > 1:
       duplicates.append('Value "{}" defined by {}'.format(
           result_value, enum_classes))
-  if not duplicates:
-    return
   raise DuplicateResultError('Duplicate DiagResultEnum values: {}'.format(
       '\n'.join(duplicates)))
 
