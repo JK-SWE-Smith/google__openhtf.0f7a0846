@@ -136,12 +136,6 @@ def mfg_event_from_test_record(
   _attach_record_as_json(mfg_event, record)
   _attach_argv(mfg_event)
   _attach_config(mfg_event, record)
-
-  # Only include assembly events if the test passed.
-  if ('assembly_events' in record.metadata and
-      mfg_event.test_status == test_runs_pb2.PASS):
-    for assembly_event in record.metadata['assembly_events']:
-      mfg_event.assembly_events.add().CopyFrom(assembly_event)
   convert_multidim_measurements(record.phases)
   phase_copier = PhaseCopier(phase_uniquizer(record.phases), attachment_cache)
   phase_copier.copy_measurements(mfg_event)
@@ -197,16 +191,6 @@ def _populate_basic_data(mfg_event: mfg_event_pb2.MfgEvent,
     test_log.log_message = log_record.message
     test_log.logger_name = log_record.logger_name
     test_log.levelno = log_record.level
-    if log_record.level <= logging.DEBUG:
-      test_log.level = test_runs_pb2.TestRunLogMessage.DEBUG
-    elif log_record.level <= logging.INFO:
-      test_log.level = test_runs_pb2.TestRunLogMessage.INFO
-    elif log_record.level <= logging.WARNING:
-      test_log.level = test_runs_pb2.TestRunLogMessage.WARNING
-    elif log_record.level <= logging.ERROR:
-      test_log.level = test_runs_pb2.TestRunLogMessage.ERROR
-    elif log_record.level <= logging.CRITICAL:
-      test_log.level = test_runs_pb2.TestRunLogMessage.CRITICAL
     test_log.log_source = log_record.source
     test_log.lineno = log_record.lineno
 
