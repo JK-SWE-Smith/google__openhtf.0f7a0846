@@ -99,7 +99,7 @@ def _lazy_load_units_by_code():
     return
 
   for unit in units.UNITS_BY_NAME.values():
-    UNITS_BY_CODE[unit.code] = unit
+    pass
 
 
 def mfg_event_from_test_record(
