@@ -502,7 +502,23 @@ class Measurement(object):
 
     return dataframe
 
-  def from_dataframe(self, dataframe: Any, metric_column: str) -> None:
+def from_dataframe(self, dataframe: Any, metric_column: str) -> None:
+    if not isinstance(self._measured_value, DimensionedMeasuredValue):
+      raise TypeError(
+          'Only a dimensioned measurement can be set from a DataFrame'
+      )
+    dimension_labels = [d.name for d in self.dimensions]
+    try:
+      dimensioned_df.set_index(dimension_labels, inplace=True)
+    except KeyError as e:
+      raise ValueError('DataFrame is missing dimensions') from e
+    for row_dimensions, row_metrics in dimensioned_df.iterrows():
+      self.measured_value[row_dimensions] = row_metrics[metric_column]
+    if metric_column not in dimensioned_df.columns:
+      raise ValueError(
+          f'DataFrame does not have a column named {metric_column}'
+      )
+    dimensioned_df = dataframe.reset_index()
     """Convert a pandas DataFrame to a multi-dim measurement.
 
     Args:
@@ -514,22 +530,6 @@ class Measurement(object):
       TypeError: If this measurement is not dimensioned.
       ValueError: If dataframe is missing dimensions.
     """
-    if not isinstance(self._measured_value, DimensionedMeasuredValue):
-      raise TypeError(
-          'Only a dimensioned measurement can be set from a DataFrame'
-      )
-    dimension_labels = [d.name for d in self.dimensions]
-    dimensioned_df = dataframe.reset_index()
-    try:
-      dimensioned_df.set_index(dimension_labels, inplace=True)
-    except KeyError as e:
-      raise ValueError('DataFrame is missing dimensions') from e
-    if metric_column not in dimensioned_df.columns:
-      raise ValueError(
-          f'DataFrame does not have a column named {metric_column}'
-      )
-    for row_dimensions, row_metrics in dimensioned_df.iterrows():
-      self.measured_value[row_dimensions] = row_metrics[metric_column]
 
 
 @attr.s(slots=True)
@@ -789,39 +789,37 @@ class DimensionedMeasuredValue(object):
 
 
 @attr.s(slots=True, frozen=True)
+@attr.s(slots=True, frozen=True)
 class ImmutableMeasurement(object):
-  """Immutable copy of a measurement."""
+    """Immutable copy of a measurement."""
+    name = attr.ib(type=Text)
+    value = attr.ib(type=Any)
+    units = attr.ib(type=Optional[util_units.UnitDescriptor])
+    dimensions = attr.ib(type=Optional[List[Dimension]])
+    outcome = attr.ib(type=Optional[Outcome])
+    docstring = attr.ib(type=Optional[Text], default=None)
 
-  name = attr.ib(type=Text)
-  value = attr.ib(type=Any)
-  units = attr.ib(type=Optional[util_units.UnitDescriptor])
-  dimensions = attr.ib(type=Optional[List[Dimension]])
-  outcome = attr.ib(type=Optional[Outcome])
-  docstring = attr.ib(type=Optional[Text], default=None)
-
-  @classmethod
-  def from_measurement(cls, measurement: Measurement) -> 'ImmutableMeasurement':
-    """Convert a Measurement into an ImmutableMeasurement."""
-    measured_value = measurement.measured_value
-    if isinstance(measured_value, DimensionedMeasuredValue):
-      value = data.attr_copy(
-          measured_value, value_dict=copy.deepcopy(measured_value.value_dict)
-      )
-    else:
-      value = (
-          copy.deepcopy(measured_value.value)
-          if measured_value.is_value_set
-          else None
-      )
-
-    return cls(
-        name=measurement.name,
-        value=value,
-        units=measurement.units,
-        dimensions=measurement.dimensions,
-        outcome=measurement.outcome,
-        docstring=measurement.docstring,
-    )
+    @classmethod
+    def from_measurement(cls, measurement: Measurement
+        ) ->'ImmutableMeasurement':
+        """Convert a Measurement into an ImmutableMeasurement."""
+        # Get the value if it's set, otherwise None
+        if measurement.measured_value.is_value_set:
+            value = measurement.measured_value.value
+        else:
+            value = None
+        
+        # Convert dimensions tuple to list (if present)
+        dims = list(measurement.dimensions) if measurement.dimensions else None
+        
+        return cls(
+            name=measurement.name,
+            value=value,
+            units=measurement.units,
+            dimensions=dims,
+            outcome=measurement.outcome,
+            docstring=measurement.docstring,
+        )
 
 
 @attr.s(slots=True)
