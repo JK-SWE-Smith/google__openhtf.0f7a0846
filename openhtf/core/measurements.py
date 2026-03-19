@@ -502,7 +502,7 @@ class Measurement(object):
 
     return dataframe
 
-  def from_dataframe(self, dataframe: Any, metric_column: str) -> None:
+def from_dataframe(self, dataframe: Any, metric_column: str) -> None:
     """Convert a pandas DataFrame to a multi-dim measurement.
 
     Args:
@@ -514,10 +514,6 @@ class Measurement(object):
       TypeError: If this measurement is not dimensioned.
       ValueError: If dataframe is missing dimensions.
     """
-    if not isinstance(self._measured_value, DimensionedMeasuredValue):
-      raise TypeError(
-          'Only a dimensioned measurement can be set from a DataFrame'
-      )
     dimension_labels = [d.name for d in self.dimensions]
     dimensioned_df = dataframe.reset_index()
     try:
