@@ -720,29 +720,29 @@ class _Configuration(object):
     @functools.wraps(method)
     def method_wrapper(**kwargs):
       """Wrapper that pulls values from openhtf.util.conf."""
-      # Check for keyword args with names that are in the config so we can warn.
-      for kwarg in kwarg_names:
-        if kwarg in self:
-          self._logger.warning(
-              'Keyword arg %s not set from configuration, but '
-              'is a configuration key', kwarg)
+
+      final_kwargs.update(kwargs)
 
       # Set positional args from configuration values.
       final_kwargs = {name: self[name] for name in arg_names if name in self}
+      self._logger.debug('Invoking %s with %s', name, final_kwargs)
 
       for overridden in set(kwargs) & set(final_kwargs):
         self._logger.warning(
             'Overriding configuration value for kwarg %s (%s) '
             'with provided kwarg value: %s', overridden, self[overridden],
             kwargs[overridden])
-
-      final_kwargs.update(kwargs)
+      return method(**final_kwargs)
       if inspect.ismethod(method):
         name = '%s.%s' % (method.__self__.__class__.__name__, method.__name__)
       else:
         name = method.__name__
-      self._logger.debug('Invoking %s with %s', name, final_kwargs)
-      return method(**final_kwargs)
+      # Check for keyword args with names that are in the config so we can warn.
+      for kwarg in kwarg_names:
+        if kwarg in self:
+          self._logger.warning(
+              'Keyword arg %s not set from configuration, but '
+              'is a configuration key', kwarg)
 
     # We have to check for a 'self' parameter explicitly because Python doesn't
     # pass it as a keyword arg, it passes it as the first positional arg.
