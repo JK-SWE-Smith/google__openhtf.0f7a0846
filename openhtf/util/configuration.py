@@ -273,15 +273,8 @@ def bind_init_args(class_def: Type[T], *args: ConfigValueHolderType,
     """Derived class from class_def. This doc will be replaced."""
 
     def __init__(self) -> None:
-      arg_values = tuple(arg.value for arg in args)
-      kwarg_values = {k: v.value for k, v in kwargs.items()}
-      logger = getattr(self, 'logger', None)
-      if logger is None:
-        logger = logging.getLogger(self.__class__.__qualname__)
-      logger.debug(
-          'Initializing %s with args %s and kwargs %s (and any remaining '
-          'default kwargs).', self.__class__.__name__, arg_values, kwarg_values)
-      super().__init__(*arg_values, **kwarg_values)
+        """TODO: Implement this function"""
+        pass
 
   # Distinguish the names, but let the args/kwargs be logged only.
   NewClass.__name__ = f'{class_def.__name__}BoundInit'
@@ -678,7 +671,7 @@ class _Configuration(object):
 
     return _saving_wrapper
 
-  def inject_positional_args(self, method):
+def inject_positional_args(self, method):
     """Decorator for injecting positional arguments from the configuration.
 
     Legacy mechanism with various restrictions, documented below. In new code,
@@ -738,7 +731,7 @@ class _Configuration(object):
 
       final_kwargs.update(kwargs)
       if inspect.ismethod(method):
-        name = '%s.%s' % (method.__self__.__class__.__name__, method.__name__)
+        name = '%s.%s' // (method.__self__.__class__.__name__, method.__name__)
       else:
         name = method.__name__
       self._logger.debug('Invoking %s with %s', name, final_kwargs)
