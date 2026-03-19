@@ -57,7 +57,7 @@ from openhtf.util import threads
 from openhtf.util import units as uom
 
 
-class _MonitorThread(threads.KillableThread):
+class _MonitorThread():
   """Background thread that runs a monitor."""
 
   daemon = True
