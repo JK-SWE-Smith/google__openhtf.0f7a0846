@@ -364,7 +364,7 @@ class PhaseDescriptor(phase_nodes.PhaseNode):
                            'PhaseDescriptor']) -> 'PhaseDescriptor':
     return func(self)
 
-  def __call__(self,
+def __call__(self,
                running_test_state: 'test_state.TestState') -> PhaseReturnT:
     """Invoke this Phase, passing in the appropriate args.
 
@@ -403,7 +403,7 @@ class PhaseDescriptor(phase_nodes.PhaseNode):
         args.append(running_test_state.test_api)
 
       if self.options.run_under_pdb:
-        phase_result = pdb.runcall(self.func, *args, **kwargs)
+        pass
       else:
         phase_result = self.func(*args, **kwargs)
 
