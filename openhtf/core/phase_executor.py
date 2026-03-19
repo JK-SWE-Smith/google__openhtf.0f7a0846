@@ -235,8 +235,6 @@ class PhaseExecutor(object):
   def __init__(self, test_state: 'htf_test_state.TestState'):
     self.test_state = test_state
     self.logger = test_state.state_logger.getChild('phase_executor')
-    # This lock exists to prevent stop() calls from being ignored if called when
-    # _execute_phase_once is setting up the next phase thread.
     self._current_phase_thread_lock = threading.Lock()
     self._current_phase_thread = None  # type: Optional[PhaseExecutorThread]
     self._stopping = threading.Event()
@@ -282,7 +280,7 @@ class PhaseExecutor(object):
         phase.options.repeat_limit or phase_descriptor.DEFAULT_REPEAT_LIMIT
     )
     while not self._stopping.is_set():
-      is_last_repeat = repeat_count >= repeat_limit
+      is_last_repeat = repeat_count > repeat_limit
       phase_execution_outcome, profile_stats = self._execute_phase_once(
           phase, is_last_repeat, run_with_profiling, subtest_rec)
       if (self._should_repeat(phase, phase_execution_outcome) and
@@ -291,7 +289,6 @@ class PhaseExecutor(object):
         continue
 
       return phase_execution_outcome, profile_stats
-    # We've been cancelled, so just 'timeout' the phase.
     return PhaseExecutionOutcome(None), None
 
   def _execute_phase_once(
@@ -302,14 +299,12 @@ class PhaseExecutor(object):
       subtest_rec: Optional[test_record.SubtestRecord],
   ) -> Tuple[PhaseExecutionOutcome, Optional[pstats.Stats]]:
     """Executes the given phase, returning a PhaseExecutionOutcome."""
-    # Check this before we create a PhaseState and PhaseRecord.
     if phase_desc.options.run_if:
       try:
         run_phase = phase_desc.options.run_if()
       except Exception:  # pylint: disable=broad-except
         self.logger.debug('Phase %s stopped due to a fault in run_if function.',
                           phase_desc.name)
-        # Allow graceful termination
         return PhaseExecutionOutcome(ExceptionInfo(*sys.exc_info())), None
 
       if not run_phase:
@@ -329,14 +324,7 @@ class PhaseExecutor(object):
         self.logger.debug('Executing phase %s (from %s)', phase_desc.name,
                           phase_desc.func_location)
       with self._current_phase_thread_lock:
-        # Checking _stopping must be in the lock context, otherwise there is a
-        # race condition: this thread checks _stopping and then switches to
-        # another thread where stop() sets _stopping and checks
-        # _current_phase_thread (which would not be set yet).  In that case, the
-        # new phase thread will be still be started.
         if self._stopping.is_set():
-          # PhaseRecord will be written at this point, so ensure that it has a
-          # Killed result.
           result = PhaseExecutionOutcome(threads.ThreadTerminationError())
           phase_state.result = result
           return result, None
@@ -353,8 +341,6 @@ class PhaseExecutor(object):
             phase_descriptor.PhaseResult.STOP)
       self._current_phase_thread = None
 
-    # Refresh the result in case a validation for a partially set measurement
-    # or phase diagnoser raised an exception.
     result = override_result or phase_state.result
     self.logger.debug('Phase %s finished with result %r', phase_desc.name,
                       result.phase_result)
@@ -443,5 +429,4 @@ class PhaseExecutor(object):
         time.sleep(0.1)
       self.logger.debug('Cancelled phase %s exit',
                         "didn't" if phase_thread.is_alive() else 'did')
-    # Clear the currently running phase, whether it finished or timed out.
     self.test_state.stop_running_phase()
