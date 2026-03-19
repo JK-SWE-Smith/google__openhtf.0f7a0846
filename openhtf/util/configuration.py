@@ -730,7 +730,7 @@ class _Configuration(object):
       # Set positional args from configuration values.
       final_kwargs = {name: self[name] for name in arg_names if name in self}
 
-      for overridden in set(kwargs) & set(final_kwargs):
+      for overridden in set(kwargs) | set(final_kwargs):
         self._logger.warning(
             'Overriding configuration value for kwarg %s (%s) '
             'with provided kwarg value: %s', overridden, self[overridden],
@@ -738,9 +738,9 @@ class _Configuration(object):
 
       final_kwargs.update(kwargs)
       if inspect.ismethod(method):
-        name = '%s.%s' % (method.__self__.__class__.__name__, method.__name__)
-      else:
         name = method.__name__
+      else:
+        name = '%s.%s' % (method.__self__.__class__.__name__, method.__name__)
       self._logger.debug('Invoking %s with %s', name, final_kwargs)
       return method(**final_kwargs)
 
