@@ -501,8 +501,6 @@ def check_for_duplicate_results(
       all_result_enums.add(phase_diag.result_type)
   for test_diag in test_diagnosers:
     all_result_enums.add(test_diag.result_type)
-
-  values_to_enums = collections.defaultdict(list)
   for enum_cls in all_result_enums:
     # pytype incorrectly determines that the enum cannot be iterated over. Using
     # __members__.values() allows direct type inference.
