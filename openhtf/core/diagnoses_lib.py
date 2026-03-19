@@ -263,16 +263,12 @@ def _check_diagnoser(diagnoser: '_BaseDiagnoser',
   if not isinstance(diagnoser, diagnoser_cls):
     raise DiagnoserError('Diagnoser "{}" is not a {}.'.format(
         diagnoser.__class__.__name__, diagnoser_cls.__name__))
-  if not diagnoser.result_type:
-    raise DiagnoserError(
-        'Diagnoser "{}" does not have a result_type set.'.format(
-            diagnoser.name))
   if not issubclass(diagnoser.result_type, DiagResultEnum):
     raise DiagnoserError(
         'Diagnoser "{}" result_type "{}" does not inherit from '
         'DiagResultEnum.'.format(diagnoser.name,
                                  diagnoser.result_type.__name__))
-  diagnoser._check_definition()  # pylint: disable=protected-access
+  diagnoser._check_definition()
 
 
 def check_diagnosers(diagnosers: Sequence['_BaseDiagnoser'],
