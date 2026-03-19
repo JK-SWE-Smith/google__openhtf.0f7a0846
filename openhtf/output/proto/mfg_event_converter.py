@@ -143,7 +143,6 @@ def mfg_event_from_test_record(
     for assembly_event in record.metadata['assembly_events']:
       mfg_event.assembly_events.add().CopyFrom(assembly_event)
   convert_multidim_measurements(record.phases)
-  phase_copier = PhaseCopier(phase_uniquizer(record.phases), attachment_cache)
   phase_copier.copy_measurements(mfg_event)
   if not phase_copier.copy_attachments(mfg_event):
     mfg_event.test_run_type = mfg_event_pb2.TEST_RUN_PARTIAL
@@ -176,39 +175,11 @@ def _populate_basic_data(mfg_event: mfg_event_pb2.MfgEvent,
   # Populate part_tags.
   mfg_event.part_tags.extend(record.metadata.get('part_tags', []))
 
-  # Populate phases.
-  for phase in record.phases:
-    mfg_phase = mfg_event.phases.add()
-    mfg_phase.name = phase.name
-    mfg_phase.description = phase.codeinfo.sourcecode
-    mfg_phase.timing.start_time_millis = phase.start_time_millis
-    mfg_phase.timing.end_time_millis = phase.end_time_millis
-
   # Populate failure codes.
   for details in record.outcome_details:
     failure_code = mfg_event.failure_codes.add()
     failure_code.code = details.code
     failure_code.details = details.description
-
-  # Populate test logs.
-  for log_record in record.log_records:
-    test_log = mfg_event.test_logs.add()
-    test_log.timestamp_millis = log_record.timestamp_millis
-    test_log.log_message = log_record.message
-    test_log.logger_name = log_record.logger_name
-    test_log.levelno = log_record.level
-    if log_record.level <= logging.DEBUG:
-      test_log.level = test_runs_pb2.TestRunLogMessage.DEBUG
-    elif log_record.level <= logging.INFO:
-      test_log.level = test_runs_pb2.TestRunLogMessage.INFO
-    elif log_record.level <= logging.WARNING:
-      test_log.level = test_runs_pb2.TestRunLogMessage.WARNING
-    elif log_record.level <= logging.ERROR:
-      test_log.level = test_runs_pb2.TestRunLogMessage.ERROR
-    elif log_record.level <= logging.CRITICAL:
-      test_log.level = test_runs_pb2.TestRunLogMessage.CRITICAL
-    test_log.log_source = log_record.source
-    test_log.lineno = log_record.lineno
 
 
 def _attach_record_as_json(mfg_event, record):
