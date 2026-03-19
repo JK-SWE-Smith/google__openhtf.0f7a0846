@@ -315,12 +315,6 @@ class PlugManager(object):
     self._plugs_by_name[plug_name] = plug_value
     self._plug_descriptors[plug_name] = self._make_plug_descriptor(plug_type)
 
-  def provide_plugs(
-      self, plug_name_map: Iterable[Tuple[Text, Type[base_plugs.BasePlug]]]
-  ) -> Dict[Text, base_plugs.BasePlug]:
-    """Provide the requested plugs [(name, type),] as {name: plug instance}."""
-    return {name: self._plugs_by_type[cls] for name, cls in plug_name_map}
-
   def tear_down_plugs(self) -> None:
     """Call tearDown() on all instantiated plugs.
 
@@ -349,41 +343,6 @@ class PlugManager(object):
                      plug_instance)
     self._plugs_by_type.clear()
     self._plugs_by_name.clear()
-
-  def wait_for_plug_update(
-      self, plug_name: Text, remote_state: Dict[Text, Any],
-      timeout_s: Union[int, float]) -> Optional[Dict[Text, Any]]:
-    """Wait for a change in the state of a frontend-aware plug.
-
-    Args:
-      plug_name: Plug name, e.g. 'openhtf.plugs.user_input.UserInput'.
-      remote_state: The last observed state.
-      timeout_s: Number of seconds to wait for an update.
-
-    Returns:
-      An updated state, or None if the timeout runs out.
-
-    Raises:
-      base_plugs.InvalidPlugError: The plug can't be waited on either because
-        it's not in use or it's not a frontend-aware plug.
-    """
-    plug_instance = self._plugs_by_name.get(plug_name)
-
-    if plug_instance is None:
-      raise base_plugs.InvalidPlugError(
-          'Cannot wait on unknown plug "{}".'.format(plug_name))
-
-    if not isinstance(plug_instance, base_plugs.FrontendAwareBasePlug):
-      raise base_plugs.InvalidPlugError(
-          'Cannot wait on a plug {} that is not an subclass '
-          'of FrontendAwareBasePlug.'.format(plug_name))
-
-    state, update_event = plug_instance.asdict_with_event()
-    if state != remote_state:
-      return state
-
-    if update_event.wait(timeout_s):
-      return plug_instance._asdict()
 
   def get_frontend_aware_plug_names(self) -> List[Text]:
     """Returns the names of frontend-aware plugs."""
