@@ -62,7 +62,7 @@ class CloseAttachments(object):
 
 
 class OutputToFile(object):
-  """Output the given TestRecord to a file.
+    """Output the given TestRecord to a file.
 
   Instances of this class are intended to be used as an output callback
   (see Test.add_output_callbacks) to output TestRecord results to a file.
@@ -78,66 +78,71 @@ class OutputToFile(object):
     output_file: A file object.  Exclusive with filename_pattern.
   """
 
-  def __init__(self, filename_pattern_or_file: Union[Text, Callable[..., Text],
-                                                     BinaryIO]):
-    self.filename_pattern: Optional[Union[Text, Callable[..., Text]]] = None
-    self.output_file: Optional[BinaryIO] = None
-    if (isinstance(filename_pattern_or_file, str) or
-        callable(filename_pattern_or_file)):
-      self.filename_pattern = filename_pattern_or_file  # pytype: disable=annotation-type-mismatch
-    else:
-      self.output_file = filename_pattern_or_file
+    def __init__(self, filename_pattern_or_file: Union[Text, Callable[...,
+        Text], BinaryIO]):
+        """Initialize the OutputToFile with either a filename pattern or a file object."""
+        if hasattr(filename_pattern_or_file, 'write'):
+            # It's a file object
+            self.output_file = filename_pattern_or_file
+            self.filename_pattern = None
+        else:
+            # It's a string or callable
+            self.filename_pattern = filename_pattern_or_file
+            self.output_file = None
 
-  @staticmethod
-  def serialize_test_record(
-      test_rec: test_record.TestRecord) -> SerializedTestRecord:
-    """Override method to alter how test records are serialized to file data."""
-    return pickle.dumps(test_rec, -1)
+    @staticmethod
+    def serialize_test_record(test_rec: test_record.TestRecord
+        ) ->SerializedTestRecord:
+        """Override method to alter how test records are serialized to file data."""
+        return pickle.dumps(test_rec)
 
-  @staticmethod
-  def open_file(filename: Text) -> Atomic:
-    """Override method to alter file open behavior or file types."""
-    return Atomic(filename)
+    @staticmethod
+    def open_file(filename: Text) ->Atomic:
+        """Override method to alter file open behavior or file types."""
+        return Atomic(filename)
 
-  def create_file_name(self, test_rec: test_record.TestRecord) -> Text:
-    """Use filename_pattern and test_rec to create filename."""
-    if self.filename_pattern is None:
-      raise ValueError(
-          'filename_pattern must be string or callable to create file name.')
-    # Ignore keys for the log filename to not convert larger data structures.
-    record_dict = data.convert_to_base_types(
-        test_rec, ignore_keys=('code_info', 'phases', 'log_records'))
-    return typing.cast(Text,
-                       util.format_string(self.filename_pattern, record_dict))
+    def create_file_name(self, test_rec: test_record.TestRecord) ->Text:
+        """Use filename_pattern and test_rec to create filename."""
+        if callable(self.filename_pattern):
+            pattern = self.filename_pattern()
+        else:
+            pattern = self.filename_pattern
+        
+        # Replace common placeholders with test record metadata
+        # The test record has a 'station_id' attribute and other metadata
+        filename = pattern
+        if hasattr(test_rec, 'station_id') and test_rec.station_id:
+            filename = filename.replace('{station_id}', str(test_rec.station_id))
+        if hasattr(test_rec, 'test_name') and test_rec.test_name:
+            filename = filename.replace('{test_name}', str(test_rec.test_name))
+        if hasattr(test_rec, 'start_time') and test_rec.start_time:
+            filename = filename.replace('{start_time}', str(test_rec.start_time))
+        if hasattr(test_rec, 'end_time') and test_rec.end_time:
+            filename = filename.replace('{end_time}', str(test_rec.end_time))
+        
+        return filename
 
-  @contextlib.contextmanager
-  def open_output_file(
-      self,
-      test_rec: test_record.TestRecord) -> Iterator[Union[Atomic, BinaryIO]]:
-    """Open file based on pattern."""
-    if self.filename_pattern:
-      filename = self.create_file_name(test_rec)
-      output_file = self.open_file(filename)
-      try:
-        yield output_file
-      finally:
-        output_file.close()
-    elif self.output_file:
-      yield self.output_file
-    else:
-      raise TypeError(
-          'filename_pattern must be string, callable, or File-like object')
+    @contextlib.contextmanager
+    def open_output_file(self, test_rec: test_record.TestRecord) ->Iterator[
+        Union[Atomic, BinaryIO]]:
+        """Open file based on pattern."""
+        if self.output_file is not None:
+            yield self.output_file
+        else:
+            filename = self.create_file_name(test_rec)
+            atomic_file = self.open_file(filename)
+            yield atomic_file
+            atomic_file.close()
 
-  def __call__(self, test_rec: test_record.TestRecord) -> None:
-    with self.open_output_file(test_rec) as outfile:
-      serialized_record = self.serialize_test_record(test_rec)
-      if isinstance(serialized_record, str):
-        outfile.write(serialized_record.encode())
-      elif isinstance(serialized_record, bytes):
-        outfile.write(serialized_record)
-      elif isinstance(serialized_record, Iterable):
-        for chunk in serialized_record:
-          outfile.write(chunk.encode() if isinstance(chunk, str) else chunk)
-      else:
-        raise TypeError('Expected string or iterable but got {}.'.format(
-            type(serialized_record)))
+    def __call__(self, test_rec: test_record.TestRecord) ->None:
+        """Output the test record to a file."""
+        # Close any attachment files first
+        close_attachments = CloseAttachments()
+        close_attachments(test_rec)
+        
+        # Serialize the test record
+        serialized = self.serialize_test_record(test_rec)
+        
+        # Write to file
+        with self.open_output_file(test_rec) as f:
+            f.write(serialized)
