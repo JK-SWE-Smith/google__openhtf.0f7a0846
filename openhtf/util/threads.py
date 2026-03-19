@@ -220,7 +220,5 @@ def synchronized(func):
       raise RuntimeError('Can\'t synchronize method `%s` of %s without '
                          'attribute `_lock`.%s' %
                          (func.__name__, type(self).__name__, hint))
-    with self._lock:  # pylint: disable=protected-access
-      return func(self, *args, **kwargs)
 
   return synchronized_method
