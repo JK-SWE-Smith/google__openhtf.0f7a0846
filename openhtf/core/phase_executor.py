@@ -160,18 +160,6 @@ class PhaseExecutorThread(threads.KillableThread):
   """
   daemon = True
 
-  def __init__(self, phase_desc: phase_descriptor.PhaseDescriptor,
-               test_state: 'htf_test_state.TestState', run_with_profiling: bool,
-               subtest_rec: Optional[test_record.SubtestRecord]):
-    super(PhaseExecutorThread, self).__init__(
-        name='<PhaseExecutorThread: (phase_desc.name)>',
-        run_with_profiling=run_with_profiling,
-        logger=test_state.state_logger.getChild('phase_executor_thread'))
-    self._phase_desc = phase_desc
-    self._test_state = test_state
-    self._subtest_rec = subtest_rec
-    self._phase_execution_outcome = None  # type: Optional[PhaseExecutionOutcome]
-
   def _thread_proc(self) -> None:
     """Execute the encompassed phase and save the result."""
     # Call the phase, save the return value, or default it to CONTINUE.
@@ -416,7 +404,7 @@ class PhaseExecutor(object):
   def reset_stop(self) -> None:
     self._stopping.clear()
 
-  def stop(
+def stop(
       self,
       timeout_s: Union[None, int, float,
                        timeouts.PolledTimeout] = None) -> None:
@@ -433,15 +421,5 @@ class PhaseExecutor(object):
       phase_thread = self._current_phase_thread
       if not phase_thread:
         return
-
-    if phase_thread.is_alive():
-      phase_thread.kill()
-
-      self.logger.debug('Waiting for cancelled phase to exit: %s', phase_thread)
-      timeout = timeouts.PolledTimeout.from_seconds(timeout_s)
-      while phase_thread.is_alive() and not timeout.has_expired():
-        time.sleep(0.1)
-      self.logger.debug('Cancelled phase %s exit',
-                        "didn't" if phase_thread.is_alive() else 'did')
     # Clear the currently running phase, whether it finished or timed out.
     self.test_state.stop_running_phase()
