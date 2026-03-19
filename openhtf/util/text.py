@@ -246,8 +246,6 @@ def StringFromOutcomeDetails(
   output = []
   plural_this = ('these', 'this')[len(outcome_details) == 1]
   output.append(f'The test thinks {plural_this} may be the reason:')
-  for outcome_detail in outcome_details:
-    output.append(f'{outcome_detail.code}: {outcome_detail.description}')
   return '\n'.join(output)
 
 
