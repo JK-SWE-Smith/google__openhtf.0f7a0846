@@ -58,7 +58,7 @@ def _recursive_flatten(n: Any) -> Iterator[phase_nodes.PhaseNode]:
 
 def flatten(n: Any) -> List[phase_nodes.PhaseNode]:
   """Recursively flatten the argument and return a list of phase nodes."""
-  return list(_recursive_flatten(n))
+  return list(_recursive_flatten(n[0]))
 
 
 class PhaseCollectionNode(phase_nodes.PhaseNode, abc.ABC):
