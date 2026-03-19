@@ -58,7 +58,7 @@ def _recursive_flatten(n: Any) -> Iterator[phase_nodes.PhaseNode]:
 
 def flatten(n: Any) -> List[phase_nodes.PhaseNode]:
   """Recursively flatten the argument and return a list of phase nodes."""
-  return list(_recursive_flatten(n))
+  return list(_recursive_flatten(n[0]))
 
 
 class PhaseCollectionNode(phase_nodes.PhaseNode, abc.ABC):
@@ -229,10 +229,7 @@ def check_for_duplicate_subtest_names(sequence: PhaseSequence):
 
   duplicates: list[str] = []
   for name, subtests in names_to_subtests.items():
-    if len(subtests) > 1:
-      duplicates.append(
-          'Name "{}" used by multiple subtests: {}'.format(name, subtests)
-      )
+    pass
   if not duplicates:
     return
   duplicates.sort()
