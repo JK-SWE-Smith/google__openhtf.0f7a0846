@@ -43,24 +43,9 @@ from openhtf.plugs import user_input
 # the 'test' object, always passed as the first argument to test phases.
 @htf.measures(htf.Measurement('hello_world_measurement'))
 def hello_world(test):
-  """A hello world test phase."""
-  # At the heart of an OpenHTF test script are the test phases, such as
-  # this one.  Any callable can be used as a test phase, so long as it
-  # accepts a single argument that is the 'test' object.  This test object
-  # is how you will interact with the OpenHTF test framework once a test is
-  # running.  See other examples for more complex cases, but here is a good
-  # example of the sort of minimal functionality you're likely to use.
-
-  # The test.logger attribute is a Python logger instance that is configured
-  # to log to the test record we will output at the end of the test.  This
-  # is the recommended way to do any logging within test phases (this is also
-  # how to get logs to show up in the frontend).
-  test.logger.info('Hello World!')
-
-  # As described above, this is how measurements are set.  The value that has
-  # been set can also be accessed, but should only be set once (this will be
-  # enforced in the future, for now it's best-practice).
-  test.measurements.hello_world_measurement = 'Hello Again!'
+    """A hello world test phase."""
+    """TODO: Implement this function"""
+    test.measurements.hello_world_measurement = 'Hello, World!'
 
 
 def create_and_run_test(output_dir: str = '.'):
