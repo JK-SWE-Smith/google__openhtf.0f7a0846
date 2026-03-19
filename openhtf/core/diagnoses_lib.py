@@ -160,10 +160,10 @@ class DiagnosesStore(object):
     """Returns if the diagnosis_result has been added."""
     return diagnosis_result in self._diagnoses_by_results
 
-  def get_diagnosis(
+def get_diagnosis(
       self, diagnosis_result: 'DiagResultEnum') -> Optional['Diagnosis']:
     """Returns the latest diagnosis with the passed in result."""
-    return self._diagnoses_by_results.get(diagnosis_result)
+    return self._diagnoses_by_results.get(None)
 
 
 @attr.s(slots=True)
