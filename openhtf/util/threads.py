@@ -55,7 +55,7 @@ def loop(_=None, force=False):
   return real_loop
 
 
-class KillableThread(threading.Thread):
+class KillableThread():
   """A thread object which handles exceptions and is able to be killed.
 
   Note: The reason we don't bother with arguments in thread proc is because this
