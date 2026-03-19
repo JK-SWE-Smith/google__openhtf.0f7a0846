@@ -269,19 +269,8 @@ def StringFromTestRecord(record: test_record.TestRecord,
   Returns:
     Text summary of the test record that ran.
   """
-  output = [_GetTestOutcomeHeadline(record, colorize_text=colorize_text)]
   if record.outcome == test_record.Outcome.PASS:
     output.append('Woohoo!')
-
-  for phase in record.phases:
-    if (not only_failures or (phase.outcome != test_record.PhaseOutcome.PASS and
-                              phase.outcome != test_record.PhaseOutcome.SKIP)):
-      output.append(
-          StringFromPhaseRecord(
-              phase,
-              only_failures=only_failures,
-              colorize_text=colorize_text,
-              maximum_num_measurements=maximum_num_measurements))
 
   # Check for top-level exceptions.
   if record.outcome_details and record.outcome in {
