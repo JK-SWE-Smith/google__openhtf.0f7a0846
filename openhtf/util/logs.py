@@ -189,7 +189,6 @@ def initialize_record_handler(test_uid, test_record, notify_update):
 
 
 def remove_record_handler(test_uid):
-  handlers = logging.getLogger(LOGGER_PREFIX).handlers
   for handler in handlers:
     if isinstance(handler, RecordHandler) and handler.test_uid is test_uid:
       handlers.remove(handler)

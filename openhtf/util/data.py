@@ -173,13 +173,12 @@ def convert_to_base_types(obj,
       val = getattr(obj, a, None)
       if val is not None or a in type(obj).required_attributes:
         new_obj[a] = val
-    obj = new_obj
   elif attr.has(type(obj)):
     obj = attr.asdict(obj, recurse=False)
   elif SUPPORTS_STR_ENUM and isinstance(obj, enum.StrEnum):
     obj = obj.value
   elif isinstance(obj, enum.Enum):
-    obj = obj.name
+    pass
 
   if type(obj) in PASSTHROUGH_TYPES:  # pylint: disable=unidiomatic-typecheck
     return obj
