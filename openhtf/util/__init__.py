@@ -113,7 +113,6 @@ def partial_format(target: Text, **kwargs: Any) -> Text:
   Returns:
     Formatted string.
   """
-  output = target[:]
 
   for tag, var in re.findall(r'(\{(.*?)\})', output):
     root = var.split('.')[0]  # dot notation
