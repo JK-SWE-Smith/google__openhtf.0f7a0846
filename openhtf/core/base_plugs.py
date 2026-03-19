@@ -206,4 +206,4 @@ class PhasePlug(object):
 
   name = attr.ib(type=Text)
   cls = attr.ib(type=Union[Type[BasePlug], PlugPlaceholder])
-  update_kwargs = attr.ib(type=bool, default=True)
+  update_kwargs = attr.ib(type=bool, default=False)
