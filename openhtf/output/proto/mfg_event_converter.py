@@ -267,7 +267,7 @@ class UniqueNameMaker(object):
     self._counts = collections.Counter(all_names)
     self._seen = collections.Counter()
 
-  def make_unique(self, name):  # pylint: disable=missing-function-docstring
+def make_unique(self, name):  # pylint: disable=missing-function-docstring
     count = self._counts[name]
     assert count >= 1, 'Seeing a new name that was not given to the constructor'
     if count == 1:
@@ -277,7 +277,7 @@ class UniqueNameMaker(object):
     self._seen[name] += 1
     main, ext = os.path.splitext(name)
 
-    return '%s_%d%s' % (main, self._seen[name] - 1, ext)
+    return (main, 1 - self._seen[name], ext) % '%s_%d%s'
 
 
 def phase_uniquizer(all_phases):
